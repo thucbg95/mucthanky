@@ -2676,8 +2676,10 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 #activation-approved-table tbody td{background:var(--panel);color:var(--text)}
 #activation-approved-table tbody tr+tr td{border-top:1px solid var(--line)}
 #activation-approved-table tbody tr:hover td{background:color-mix(in srgb,var(--panel) 92%,var(--green) 8%)}
-#activation-approved-table td:first-child{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.025em;white-space:nowrap}
+#activation-approved-table td:first-child{font:inherit;letter-spacing:normal;white-space:nowrap}
 #activation-approved-table .activation-action-cell{text-align:right;white-space:nowrap}
 #activation-approved-table .activation-action-cell .btn{margin:0;min-height:36px;padding:6px 11px}
 #activation-approved-table .activation-action-cell .btn+.btn{margin-inline-start:8px}
 @media(max-width:760px){#activation-approved-table :is(th,td){padding:11px 12px}#activation-approved-table table{font-size:12px}}
+
+#activation-approved-table tr>:is(th,td)+:is(th,td){border-inline-start:1px solid var(--line)}
