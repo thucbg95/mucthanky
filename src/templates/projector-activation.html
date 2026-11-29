@@ -4,12 +4,35 @@
     <form id="activation-form" class="admin-role-form" style="display:grid;gap:1rem;max-width:35rem">
       <label for="activation-code">Mã yêu cầu trên máy chiếu</label>
       <input id="activation-code" name="code" required maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off" spellcheck="false">
+      <label for="activation-customer-name">Tên khách hàng (không bắt buộc)</label>
+      <input id="activation-customer-name" name="customerName" maxlength="100" autocomplete="off">
       <label for="activation-duration">Thời hạn</label>
       <select id="activation-duration" name="duration"><option value="permanent">Vĩnh viễn</option><option value="days">Theo số ngày</option></select>
       <label id="activation-days-label" for="activation-days" hidden>Số ngày <input id="activation-days" name="days" type="number" min="1" max="3650" value="30" disabled></label>
       <div><button class="btn" type="submit">Duyệt kích hoạt</button></div>
     </form>
-    <section aria-labelledby="activation-requests"><h2 id="activation-requests">Yêu cầu gần đây</h2><div id="activation-list" class="admin-comment-list"></div></section>
+    <section aria-labelledby="activation-requests"><h2 id="activation-requests">Chờ duyệt</h2><div id="activation-list" class="admin-comment-list"></div></section>
+    <section aria-labelledby="activation-approved-title">
+      <h2 id="activation-approved-title">Đã duyệt</h2>
+      <p id="activation-approved-empty" hidden>Chưa có thiết bị đã duyệt.</p>
+      <div id="activation-approved-table" style="overflow-x:auto" hidden tabindex="0" role="region" aria-label="Danh sách thiết bị đã duyệt">
+        <table style="width:100%;min-width:34rem;text-align:start">
+          <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Máy chiếu</th><th scope="col">Tên khách hàng</th><th scope="col">Thời hạn</th></tr></thead>
+          <tbody id="activation-approved"></tbody>
+        </table>
+      </div>
+      <div id="activation-pagination" class="actions" hidden><button type="button" id="activation-prev" class="btn small" disabled>Trang trước</button><button type="button" id="activation-next" class="btn small" disabled>Trang sau</button></div>
+    </section>
   </div>
 </section>
-<script src="/assets/projector-activation.js" defer></script>
+<dialog id="activation-confirm" class="admin-confirm-dialog" aria-labelledby="activation-confirm-title" aria-describedby="activation-confirm-copy">
+  <form method="dialog" class="admin-confirm-card">
+    <h2 id="activation-confirm-title">Xác nhận kích hoạt</h2>
+    <p id="activation-confirm-copy"></p>
+    <div class="admin-confirm-actions">
+      <button class="btn" value="cancel" autofocus>Quay lại</button>
+      <button class="btn primary" value="approve">Đồng ý duyệt</button>
+    </div>
+  </form>
+</dialog>
+<script src="/assets/projector-activation.js?v=__ACTIVATION_VERSION__" defer></script>

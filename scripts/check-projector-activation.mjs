@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { onRequest } from '../functions/api/[[path]].js';
 
 const db = new DatabaseSync(':memory:');
-for (const file of ['schema.sql','migrations/0013_projector_activation.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
+for (const file of ['schema.sql','migrations/0013_projector_activation.sql','migrations/0014_projector_customer_name.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
 const DB = {
   prepare(sql) {
     const statement = db.prepare(sql);
@@ -42,13 +42,19 @@ assert.match(pending.code,/^[A-F0-9]{16}$/);
 assert.equal((await request('admin/activation',{code:pending.code,days:null}))[0],401);
 assert.equal((await request('admin/activation',{code:pending.code,days:null},{...owner,Origin:'https://other.test'}))[0],403);
 assert.equal((await request('admin/activation?code='+pending.code,null,owner))[1].devices[0].model,'rs-pro-2');
-assert.equal((await request('admin/activation',{code:pending.code,days:null},owner))[0],200);
+assert.equal((await request('admin/activation',{code:pending.code,days:null,customerName:'  Nguyễn Văn A  '},owner))[0],200);
 assert.equal((await request('admin/activation',{code:pending.code,days:10},owner))[0],409);
 assert.equal((await request('activation/device',{...data,model:'z7x'}))[0],409);
 const approved = (await request('activation/device',data))[1];
 const [payload,sig] = approved.license.split('.').map(part => Buffer.from(part,'base64url'));
 assert(verify('sha256',payload,signer.publicKey,sig));
 assert.equal(JSON.parse(payload).exp,null);
+assert(!Object.hasOwn(JSON.parse(payload),'customer_name'));
+assert(!Object.hasOwn(approved,'customer_name'));
+const list = (await request('admin/activation',null,owner))[1];
+assert.equal(list.pending.length,0);
+assert.equal(list.approved[0].customer_name,'Nguyễn Văn A');
+assert.equal(list.approved[0].code,pending.code);
 assert(Number.isInteger(approved.serverTime));
 const timed = {publicKey:deviceKey(),model:'z7x-highlight'};
 const timedCode = (await request('activation/device',timed))[1].code;

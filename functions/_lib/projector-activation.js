@@ -42,11 +42,18 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   if (route === 'admin/activation' && request.method === 'GET') {
     const code = new URL(request.url).searchParams.get('code');
     if (code !== null && !/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
-    const columns = 'SELECT code, model, created, approved, expires FROM projector_activations';
-    const rows = code === null
-      ? await env.DB.prepare(columns + ' ORDER BY created DESC LIMIT 50').all()
-      : await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
-    return json({devices:rows.results});
+    const columns = 'SELECT code, model, created, approved, expires, customer_name FROM projector_activations';
+    if (code !== null) {
+      const rows = await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
+      return json({devices:rows.results});
+    }
+    const page = Number(new URL(request.url).searchParams.get('approvedPage') || '1');
+    if (!Number.isInteger(page) || page < 1 || page > 100000) return json({error:'Số trang không hợp lệ.'}, 400);
+    const [pending, approved] = await Promise.all([
+      env.DB.prepare(columns + ' WHERE approved IS NULL ORDER BY created DESC,code DESC LIMIT 50').all(),
+      env.DB.prepare(columns + ' WHERE approved IS NOT NULL ORDER BY approved DESC,code DESC LIMIT 21 OFFSET ?').bind((page-1)*20).all()
+    ]);
+    return json({pending:pending.results,approved:approved.results.slice(0,20),hasMoreApproved:approved.results.length>20});
   }
   if (request.method !== 'POST') return json({error:'Phương thức không được hỗ trợ.'}, 405);
   if (!isDevice && request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'Nguồn yêu cầu không hợp lệ.'}, 403);
@@ -74,6 +81,9 @@ export async function activationRoute({request, env, route, json, ownerSession, 
 
   const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
   const days = body.days;
+  const customerName = typeof body.customerName === 'string' ? body.customerName.trim().normalize('NFC') : '';
+  if ((body.customerName !== undefined && typeof body.customerName !== 'string') ||
+      customerName.length > 100 || /[\p{Cc}]/u.test(customerName)) return json({error:'Tên khách hàng không hợp lệ.'}, 400);
   if (!/^[A-F0-9]{16}$/.test(code) || !(days === null || Number.isInteger(days) && days >= 1 && days <= 3650)) {
     return json({error:'Kiểm tra mã yêu cầu và thời hạn.'}, 400);
   }
@@ -86,8 +96,8 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   const key = await crypto.subtle.importKey('pkcs8', decode(env.ACTIVATION_SIGNING_KEY), {name:'ECDSA',namedCurve:'P-256'}, false, ['sign']);
   const signature = ecdsaDer(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,payload)));
   const license = b64url(payload) + '.' + b64url(signature);
-  const updated = await env.DB.prepare('UPDATE projector_activations SET approved=?,expires=?,license=? WHERE fingerprint=? AND (approved IS NULL OR expires<=?)')
-    .bind(issued,expires,license,device.fingerprint,issued).run();
+  const updated = await env.DB.prepare('UPDATE projector_activations SET approved=?,expires=?,license=?,customer_name=COALESCE(?,customer_name) WHERE fingerprint=? AND (approved IS NULL OR expires<=?)')
+    .bind(issued,expires,license,customerName || null,device.fingerprint,issued).run();
   if (updated.meta.changes !== 1) return json({error:'Yêu cầu đã được xử lý.'}, 409);
   return json({code,model:device.model,expires});
 }

@@ -7,7 +7,12 @@
   const days = form.elements.days;
   const submit = form.querySelector('button');
   const api = '/api/admin/activation';
+  const approvedRows = document.getElementById('activation-approved');
+  const previous = document.getElementById('activation-prev');
+  const next = document.getElementById('activation-next');
+  const dialog = document.getElementById('activation-confirm');
   let devices = [];
+  let approvedPage = 1;
   const date = new Intl.DateTimeFormat('vi-VN', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   async function read(url, options) {
     const response = await fetch(url, {cache:'no-store', ...options});
@@ -15,8 +20,25 @@
     if (!response.ok) throw new Error(data.error || 'Không xử lý được yêu cầu.');
     return data;
   }
-  async function refresh() {
-    ({devices} = await read(api));
+  async function refresh(page = approvedPage) {
+    const {pending, approved, hasMoreApproved} = await read(api + '?approvedPage=' + page);
+    devices = pending;
+    approvedPage = page;
+    approvedRows.replaceChildren(...approved.map(device => {
+      const row = document.createElement('tr');
+      const state = device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
+      for (const value of [device.code, models[device.model] || device.model, device.customer_name || '—', state]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }));
+    document.getElementById('activation-approved-table').hidden = !approved.length;
+    document.getElementById('activation-approved-empty').hidden = Boolean(approved.length);
+    document.getElementById('activation-pagination').hidden = page === 1 && !hasMoreApproved;
+    previous.disabled = page === 1;
+    next.disabled = !hasMoreApproved;
     list.replaceChildren();
     for (const device of devices) {
       const row = document.createElement('article');
@@ -24,9 +46,7 @@
       const label = document.createElement('strong');
       label.textContent = models[device.model] || device.model;
       const text = document.createElement('p');
-      const state = !device.approved ? 'Chờ duyệt' : device.expires === null ? 'Vĩnh viễn'
-        : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
-      text.textContent = device.code + ' · ' + state;
+      text.textContent = device.code;
       const choose = document.createElement('button');
       choose.type = 'button';
       choose.className = 'btn small';
@@ -36,6 +56,20 @@
       list.append(row);
     }
     if (!devices.length) list.textContent = 'Chưa có yêu cầu.';
+  }
+  function confirmApproval(message) {
+    document.getElementById('activation-confirm-copy').textContent = message;
+    dialog.returnValue = '';
+    return new Promise(resolve => {
+      dialog.showModal();
+      dialog.addEventListener('close', () => resolve(dialog.returnValue === 'approve'), {once:true});
+    });
+  }
+  for (const [button, step] of [[previous,-1],[next,1]]) {
+    button.addEventListener('click', async () => {
+      try { await refresh(approvedPage + step); }
+      catch (error) { status.textContent = error.message; }
+    });
   }
   form.elements.duration.addEventListener('change', () => {
     days.disabled = form.elements.duration.value !== 'days';
@@ -48,13 +82,17 @@
     try {
       const device = devices.find(item => item.code === code) || (await read(api + '?code=' + encodeURIComponent(code))).devices[0];
       if (!device) throw new Error('Không tìm thấy mã yêu cầu.');
-      const duration = days.disabled ? 'vĩnh viễn' : days.value + ' ngày';
-      if (!window.confirm('Duyệt ' + (models[device.model] || device.model) + ' ' + code + ' ' + duration + '?')) return;
-      const result = await read(api, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,days:days.disabled?null:Number(days.value)})});
+      const customerName = form.elements.customerName.value.trim();
+      const requestedDays = days.disabled ? null : Number(days.value);
+      const duration = requestedDays === null ? 'vĩnh viễn' : requestedDays + ' ngày';
+      if (!await confirmApproval('Duyệt ' + (models[device.model] || device.model) + ' · ' + code + ' · ' + duration + (customerName ? ' · ' + customerName : '') + '?')) return;
+      const result = await read(api, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,days:requestedDays,customerName})});
       status.textContent = 'Đã duyệt ' + (models[result.model] || result.model) + '.';
-      await refresh();
+      form.elements.code.value = '';
+      form.elements.customerName.value = '';
+      await refresh(1);
     } catch (error) { status.textContent = error.message; }
-    finally { submit.disabled = false; }
+    finally { submit.disabled = false; submit.focus(); }
   });
   (async () => {
     try {
