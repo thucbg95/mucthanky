@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import { createHmac, generateKeyPairSync, verify } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { onRequest } from '../functions/api/[[path]].js';
+
+const db = new DatabaseSync(':memory:');
+for (const file of ['schema.sql','migrations/0013_projector_activation.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
+const DB = {
+  prepare(sql) {
+    const statement = db.prepare(sql);
+    const bound = (...args) => ({
+      async run() { return {meta:statement.run(...args)}; },
+      async first() { return statement.get(...args); },
+      async all() { return {results:statement.all(...args)}; }
+    });
+    return {...bound(),bind:bound};
+  }
+};
+const keys = () => generateKeyPairSync('ec',{namedCurve:'prime256v1'});
+const signer = keys();
+const env = {DB, ADMIN_TOKEN:'activation-test-owner-secret', RATE_LIMIT_SALT:'test-rate-salt',
+  ACTIVATION_SIGNING_KEY:signer.privateKey.export({type:'pkcs8',format:'der'}).toString('base64url')};
+const expiry = Math.floor(Date.now()/1000)+600;
+const mac = createHmac('sha256',env.ADMIN_TOKEN).update('owner-session:'+expiry).digest('base64url');
+const owner = {Cookie:'mtk_owner_session='+expiry+'.'+mac, Origin:'https://example.test'};
+const deviceKey = () => keys().publicKey.export({type:'spki',format:'der'}).toString('base64url');
+const data = {publicKey:deviceKey(),model:'rs-pro-2'};
+
+async function request(path, body, headers) {
+  const response = await onRequest({env,request:new Request('https://example.test/api/'+path,{
+    method:body ? 'POST' : 'GET',
+    headers:{'Content-Type':'application/json',...headers},
+    body:body ? JSON.stringify(body) : undefined
+  })});
+  return [response.status,await response.json()];
+}
+const [registered,pending] = await request('activation/device',data);
+assert.equal(registered,200);
+assert.equal(pending.status,'pending');
+assert.match(pending.code,/^[A-F0-9]{16}$/);
+assert.equal((await request('admin/activation',{code:pending.code,days:null}))[0],401);
+assert.equal((await request('admin/activation',{code:pending.code,days:null},{...owner,Origin:'https://other.test'}))[0],403);
+assert.equal((await request('admin/activation?code='+pending.code,null,owner))[1].devices[0].model,'rs-pro-2');
+assert.equal((await request('admin/activation',{code:pending.code,days:null},owner))[0],200);
+assert.equal((await request('admin/activation',{code:pending.code,days:10},owner))[0],409);
+assert.equal((await request('activation/device',{...data,model:'z7x'}))[0],409);
+const approved = (await request('activation/device',data))[1];
+const [payload,sig] = approved.license.split('.').map(part => Buffer.from(part,'base64url'));
+assert(verify('sha256',payload,signer.publicKey,sig));
+assert.equal(JSON.parse(payload).exp,null);
+assert(Number.isInteger(approved.serverTime));
+const timed = {publicKey:deviceKey(),model:'z7x-highlight'};
+const timedCode = (await request('activation/device',timed))[1].code;
+assert.equal((await request('admin/activation',{code:timedCode,days:7},owner))[0],200);
+const timedLicense = (await request('activation/device',timed))[1];
+const claims = JSON.parse(Buffer.from(timedLicense.license.split('.')[0],'base64url'));
+assert.equal(claims.exp-claims.iat,7*86400);
+console.log('Projector activation: request, owner cookie, origin checks, permanent and timed signatures passed');

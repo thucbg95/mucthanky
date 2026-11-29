@@ -1,3 +1,4 @@
+import { activationRoute } from '../_lib/projector-activation.js';
 const badgeKeys=new Set(['new','member','fan','super','heart-fan','heart-master','supporter']);
 function badgePreferences(value){try{const data=typeof value==='string'?JSON.parse(value):value;return Object.fromEntries(Object.entries(data||{}).filter(([key,v])=>badgeKeys.has(key)&&typeof v==='boolean'))}catch{return {}}}
 const supporterSchemaReady=new WeakMap();
@@ -92,6 +93,7 @@ async function handle(context){const {request,env}=context;const url=new URL(req
    const video={videoId:latest.videoId,title:String(latest.item.snippet?.title||'Review tập mới nhất').slice(0,180),publishedAt:latest.item.snippet?.publishedAt||null,thumbnail:latest.item.snippet?.thumbnails?.high?.url||latest.item.snippet?.thumbnails?.medium?.url||null};const response=json({...video,automatic:true,playlistId,updatedAt:new Date().toISOString()},200,{'Cache-Control':'public, max-age=0, s-maxage=300, stale-while-revalidate=600'});if(cache)context.waitUntil(cache.put(cacheKey,response.clone()));return response;
   }catch(error){if(cached)return cached;console.error('YouTube review playlist sync unavailable',error?.name);return json({videoId:null,automatic:false,playlistId},503,{'Cache-Control':'public, max-age=0, s-maxage=300'})}
  }
+ if(route==='activation/device'||route==='admin/activation')return activationRoute({request,env,route,json,ownerSession,rate,b64url});
  if(!env.DB)return json({error:'Cộng đồng chưa được cấu hình.'},503);
  await ensureSupporterAccounts(env.DB);
   if(request.method==='GET'&&route==='admin/owner-session')return json({authenticated:await ownerSession(request,env)});

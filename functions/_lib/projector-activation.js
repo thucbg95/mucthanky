@@ -1,0 +1,93 @@
+const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra']);
+const utf8 = new TextEncoder();
+const seconds = () => Math.floor(Date.now() / 1000);
+const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+const decode = value => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+
+function ecdsaDer(raw) {
+  const integer = bytes => {
+    let start = 0;
+    while (start < bytes.length - 1 && bytes[start] === 0) start++;
+    const value = bytes.slice(start);
+    const padding = value[0] & 128 ? [0] : [];
+    return [2, padding.length + value.length, ...padding, ...value];
+  };
+  const parts = [...integer(raw.slice(0, 32)), ...integer(raw.slice(32))];
+  return Uint8Array.of(48, parts.length, ...parts);
+}
+
+async function parse(request) {
+  if (!/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '') || !request.body) return null;
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > 4096) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
+}
+
+export async function activationRoute({request, env, route, json, ownerSession, rate, b64url}) {
+  const isDevice = route === 'activation/device';
+  if (!isDevice && !await ownerSession(request, env)) return json({error:'Hãy đăng nhập bằng tài khoản chủ website.'}, 401);
+  if (!env.ACTIVATION_SIGNING_KEY || !env.DB || !env.RATE_LIMIT_SALT) return json({error:'Dịch vụ kích hoạt chưa được cấu hình.'}, 503);
+
+  if (route === 'admin/activation' && request.method === 'GET') {
+    const code = new URL(request.url).searchParams.get('code');
+    if (code !== null && !/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
+    const columns = 'SELECT code, model, created, approved, expires FROM projector_activations';
+    const rows = code === null
+      ? await env.DB.prepare(columns + ' ORDER BY created DESC LIMIT 50').all()
+      : await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
+    return json({devices:rows.results});
+  }
+  if (request.method !== 'POST') return json({error:'Phương thức không được hỗ trợ.'}, 405);
+  if (!isDevice && request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'Nguồn yêu cầu không hợp lệ.'}, 403);
+  if (!await rate(env, request, isDevice ? 'projector-activation' : 'projector-approval', isDevice ? 240 : 30)) return json({error:'Quá nhiều yêu cầu. Vui lòng thử lại sau.'}, 429);
+  const body = await parse(request);
+  if (!body || typeof body !== 'object') return json({error:'Dữ liệu không hợp lệ.'}, 400);
+
+  if (isDevice) {
+    if (!models.has(body.model) || typeof body.publicKey !== 'string' || !/^[A-Za-z0-9_-]{100,150}$/.test(body.publicKey)) return json({error:'Thông tin thiết bị không hợp lệ.'}, 400);
+    let publicKey;
+    try {
+      const key = await crypto.subtle.importKey('spki', decode(body.publicKey), {name:'ECDSA',namedCurve:'P-256'}, true, ['verify']);
+      publicKey = await crypto.subtle.exportKey('spki', key);
+    } catch { return json({error:'Khóa thiết bị không hợp lệ.'}, 400); }
+    const fingerprint = hex(await crypto.subtle.digest('SHA-256', publicKey));
+    const created = seconds();
+    await env.DB.prepare('INSERT INTO projector_activations (fingerprint,code,model,created) VALUES (?,?,?,?) ON CONFLICT(fingerprint) DO NOTHING')
+      .bind(fingerprint,hex(crypto.getRandomValues(new Uint8Array(8))).toUpperCase(),body.model,created).run();
+    const device = await env.DB.prepare('SELECT code,model,license,expires FROM projector_activations WHERE fingerprint=?').bind(fingerprint).first();
+    if (!device || device.model !== body.model) return json({error:'Mẫu máy không khớp.'}, 409);
+    const serverTime = seconds();
+    const status = !device.license ? 'pending' : device.expires !== null && device.expires <= serverTime ? 'expired' : 'approved';
+    return json({code:device.code,license:device.license,serverTime,status});
+  }
+
+  const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+  const days = body.days;
+  if (!/^[A-F0-9]{16}$/.test(code) || !(days === null || Number.isInteger(days) && days >= 1 && days <= 3650)) {
+    return json({error:'Kiểm tra mã yêu cầu và thời hạn.'}, 400);
+  }
+  const device = await env.DB.prepare('SELECT fingerprint,model,approved,expires FROM projector_activations WHERE code=?').bind(code).first();
+  if (!device) return json({error:'Không tìm thấy mã yêu cầu.'}, 404);
+  const issued = seconds();
+  if (device.approved !== null && (device.expires === null || device.expires > issued)) return json({error:'Máy đang có giấy phép còn hiệu lực.'}, 409);
+  const expires = days === null ? null : issued + days * 86400;
+  const payload = utf8.encode(JSON.stringify({v:1,model:device.model,device:device.fingerprint,iat:issued,exp:expires,jti:crypto.randomUUID()}));
+  const key = await crypto.subtle.importKey('pkcs8', decode(env.ACTIVATION_SIGNING_KEY), {name:'ECDSA',namedCurve:'P-256'}, false, ['sign']);
+  const signature = ecdsaDer(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,payload)));
+  const license = b64url(payload) + '.' + b64url(signature);
+  const updated = await env.DB.prepare('UPDATE projector_activations SET approved=?,expires=?,license=? WHERE fingerprint=? AND (approved IS NULL OR expires<=?)')
+    .bind(issued,expires,license,device.fingerprint,issued).run();
+  if (updated.meta.changes !== 1) return json({error:'Yêu cầu đã được xử lý.'}, 409);
+  return json({code,model:device.model,expires});
+}

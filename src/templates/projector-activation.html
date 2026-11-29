@@ -1,0 +1,15 @@
+<section class="wrap">
+  <div class="section-head"><div><h1>Kích hoạt phần mềm máy chiếu</h1><p id="activation-status" role="status">Đang kiểm tra phiên đăng nhập…</p></div><a class="btn" href="/nguyen-minh-duy/">Quản trị website</a></div>
+  <div id="activation-panel" hidden>
+    <form id="activation-form" class="admin-role-form" style="display:grid;gap:1rem;max-width:35rem">
+      <label for="activation-code">Mã yêu cầu trên máy chiếu</label>
+      <input id="activation-code" name="code" required maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off" spellcheck="false">
+      <label for="activation-duration">Thời hạn</label>
+      <select id="activation-duration" name="duration"><option value="permanent">Vĩnh viễn</option><option value="days">Theo số ngày</option></select>
+      <label id="activation-days-label" for="activation-days" hidden>Số ngày <input id="activation-days" name="days" type="number" min="1" max="3650" value="30" disabled></label>
+      <div><button class="btn" type="submit">Duyệt kích hoạt</button></div>
+    </form>
+    <section aria-labelledby="activation-requests"><h2 id="activation-requests">Yêu cầu gần đây</h2><div id="activation-list" class="admin-comment-list"></div></section>
+  </div>
+</section>
+<script src="/assets/projector-activation.js" defer></script>
