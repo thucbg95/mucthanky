@@ -100,6 +100,12 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   }
 
   const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+  if (body.action === 'delete') {
+    if (!/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
+    const deleted = await env.DB.prepare('DELETE FROM projector_activations WHERE code=?').bind(code).run();
+    if (deleted.meta.changes !== 1) return json({error:'Không tìm thấy mã yêu cầu.'}, 404);
+    return json({code,deleted:true});
+  }
   const days = body.days;
   const customerName = typeof body.customerName === 'string' ? body.customerName.trim().normalize('NFC') : '';
   if ((body.customerName !== undefined && typeof body.customerName !== 'string') ||

@@ -77,7 +77,7 @@
         nameError.textContent = '';
         nameDialog.showModal();
       });
-      actionCell.append(edit);
+      actionCell.append(edit, deleteButton(device));
       row.append(actionCell);
       return row;
     }));
@@ -98,7 +98,7 @@
       choose.className = 'btn small';
       choose.textContent = 'Chọn mã';
       choose.addEventListener('click', () => { form.elements.code.value = device.code; form.elements.duration.focus(); });
-      row.append(label, text, choose);
+      row.append(label, text, choose, deleteButton(device));
       list.append(row);
     }
     if (!devices.length) list.textContent = 'Không có yêu cầu phù hợp.';
@@ -118,7 +118,32 @@
       (nameDialog.open ? nameError : status).textContent = error.message;
     } finally { saveName.disabled = false; }
   });
-  function confirmApproval(message) {
+  function deleteButton(device) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn small activation-delete';
+    button.textContent = 'Xóa';
+    button.setAttribute('aria-label','Xóa mã ' + device.code);
+    button.addEventListener('click', async () => {
+      const detail = device.approved
+        ? device.expires === null
+          ? 'Máy đã nhận và lưu giấy phép vĩnh viễn vẫn dùng được. Nếu mất giấy phép hoặc khôi phục cài đặt gốc, cần kích hoạt lại.'
+          : 'Giấy phép đã nhận có thể còn dùng trong phiên hiện tại. Lần xin giấy phép tiếp theo, máy phải kích hoạt lại.'
+        : 'Máy vẫn đang gửi yêu cầu có thể xuất hiện lại với mã mới.';
+      button.disabled = true;
+      try {
+        if (!await confirmAction('Xóa mã kích hoạt?', device.code + ' · ' + detail, 'Xóa mã')) return;
+        await read(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',code:device.code})});
+        status.textContent = 'Đã xóa mã ' + device.code + '.';
+        await refresh();
+      } catch (error) { status.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+    return button;
+  }
+  function confirmAction(title, message, buttonText) {
+    document.getElementById('activation-confirm-title').textContent = title;
+    document.getElementById('activation-confirm-submit').textContent = buttonText;
     document.getElementById('activation-confirm-copy').textContent = message;
     dialog.returnValue = '';
     return new Promise(resolve => {
@@ -149,7 +174,7 @@
       const customerName = form.elements.customerName.value.trim();
       const requestedDays = days.disabled ? null : Number(days.value);
       const duration = requestedDays === null ? 'vĩnh viễn' : requestedDays + ' ngày';
-      if (!await confirmApproval('Duyệt ' + (models[device.model] || device.model) + ' · ' + code + ' · ' + duration + (customerName ? ' · ' + customerName : '') + '?')) return;
+      if (!await confirmAction('Xác nhận kích hoạt', 'Duyệt ' + (models[device.model] || device.model) + ' · ' + code + ' · ' + duration + (customerName ? ' · ' + customerName : '') + '?', 'Đồng ý duyệt')) return;
       const result = await read(api, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,days:requestedDays,customerName})});
       status.textContent = 'Đã duyệt ' + (models[result.model] || result.model) + '.';
       form.elements.code.value = '';
@@ -158,13 +183,63 @@
     } catch (error) { status.textContent = error.message; }
     finally { submit.disabled = false; submit.focus(); }
   });
+  const login = document.getElementById('activation-login');
+  const loginSubmit = login.querySelector('button[type=submit]');
+  let widget;
+  let captcha = '';
+  function captchaState(value, message) {
+    captcha = value;
+    loginSubmit.disabled = !value;
+    if (message) status.textContent = message;
+  }
+  async function openPanel() {
+    login.hidden = true;
+    await refresh();
+    panel.hidden = false;
+    status.textContent = 'Chọn đúng mã trên máy chiếu của khách.';
+  }
+  async function openLogin() {
+    login.hidden = false;
+    status.textContent = 'Đăng nhập bằng tài khoản chủ website.';
+    const config = await read('/config.json');
+    if (!config.turnstileSiteKey) throw new Error('Chưa cấu hình xác minh chống spam.');
+    window.mtkActivationTurnstileReady = () => {
+      widget = window.turnstile.render('#activation-turnstile', {
+        sitekey:config.turnstileSiteKey,
+        action:'admin_login',
+        theme:document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        size:window.matchMedia('(max-width:420px)').matches ? 'compact' : 'normal',
+        callback:value => captchaState(value),
+        'expired-callback':() => captchaState('','Xác minh đã hết hạn. Vui lòng xác minh lại.'),
+        'error-callback':() => captchaState('','Không tải được xác minh chống spam.')
+      });
+    };
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtkActivationTurnstileReady&render=explicit';
+    script.async = true;
+    script.onerror = () => captchaState('','Không tải được xác minh chống spam.');
+    document.head.append(script);
+  }
+  login.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!captcha) return;
+    const token = captcha;
+    captchaState('');
+    try {
+      await read('/api/admin/auth-token',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:token})});
+      login.reset();
+      await openPanel();
+    } catch (error) {
+      status.textContent = error.message;
+      if (!login.hidden && widget !== undefined) window.turnstile.reset(widget);
+    }
+  });
   (async () => {
     try {
       const session = await read('/api/admin/owner-session');
-      if (!session.authenticated) { status.textContent = 'Hãy đăng nhập ở trang quản trị website rồi quay lại.'; return; }
-      await refresh();
-      panel.hidden = false;
-      status.textContent = 'Chọn đúng mã trên máy chiếu của khách.';
+      if (session.authenticated) await openPanel();
+      else await openLogin();
     } catch (error) { status.textContent = error.message; }
   })();
 })();

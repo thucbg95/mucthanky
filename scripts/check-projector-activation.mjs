@@ -81,3 +81,15 @@ assert.equal((await request('admin/activation?model=unknown',null,owner))[0],400
 console.log('Activation filters: search, model, expiry, counts, page sizes and pagination passed');
 
 const laterPending=(await request('admin/activation?q=Khách&model=rs-pro-2&pageSize=10&pendingPage=3&sort=asc',null,owner))[1];assert.equal(laterPending.pendingPage,3);assert.equal(laterPending.pending.length,10);assert(!laterPending.pending.some(d=>filtered.pending.some(first=>first.code===d.code)));
+
+const erase = {action:'delete',code:pending.code};
+assert.equal((await request('admin/activation',erase))[0],401);
+assert.equal((await request('admin/activation',erase,{...owner,Origin:'https://other.test'}))[0],403);
+assert.equal((await request('admin/activation',erase,owner))[0],200);
+assert.equal((await request('admin/activation',erase,owner))[0],404);
+assert.equal((await request('admin/activation?code='+pending.code,null,owner))[1].devices.length,0);
+const restarted = (await request('activation/device',data))[1];
+assert.equal(restarted.status,'pending');
+assert.notEqual(restarted.code,pending.code);
+assert(verify('sha256',payload,signer.publicKey,sig));
+console.log('Deleting a record preserves the validity of a previously issued offline signature.');

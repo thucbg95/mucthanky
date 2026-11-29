@@ -1,5 +1,11 @@
 <section class="wrap">
-  <div class="section-head"><div><h1>Kích hoạt phần mềm máy chiếu</h1><p id="activation-status" role="status">Đang kiểm tra phiên đăng nhập…</p></div><a class="btn" href="/nguyen-minh-duy/">Quản trị website</a></div>
+  <div class="section-head"><div><h1>Kích hoạt phần mềm máy chiếu</h1><p id="activation-status" role="status">Đang kiểm tra phiên đăng nhập…</p></div></div>
+  <form id="activation-login" class="activation-form activation-login" hidden>
+    <label>Tài khoản chủ website<input name="username" autocomplete="username" required></label>
+    <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
+    <div id="activation-turnstile"></div>
+    <button class="btn" type="submit" disabled>Đăng nhập</button>
+  </form>
   <div id="activation-panel" hidden>
     <form id="activation-form" class="activation-form">
       <label for="activation-code">Mã yêu cầu
@@ -46,7 +52,7 @@
     <p id="activation-confirm-copy"></p>
     <div class="admin-confirm-actions">
       <button class="btn" value="cancel" autofocus>Quay lại</button>
-      <button class="btn primary" value="approve">Đồng ý duyệt</button>
+      <button id="activation-confirm-submit" class="btn primary" value="approve">Đồng ý duyệt</button>
     </div>
   </form>
 </dialog>

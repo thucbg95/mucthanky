@@ -2662,3 +2662,7 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 .activation-controls .episode-sort-controls{margin:0;flex-wrap:nowrap}
 .activation-controls .schedule-page-size{white-space:nowrap}
 @media(max-width:760px){.activation-controls .episode-search{flex-basis:100%}.activation-controls{gap:8px}.activation-controls .schedule-page-size{flex:1}.activation-controls select{max-width:100%}}
+.activation-login{max-width:34rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+#activation-turnstile{grid-column:1/-1;min-height:65px}
+.activation-delete{margin-inline-start:6px}
+@media(max-width:480px){.activation-login{grid-template-columns:minmax(0,1fr)}}
