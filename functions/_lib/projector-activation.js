@@ -42,7 +42,7 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   if (route === 'admin/activation' && request.method === 'GET') {
     const code = new URL(request.url).searchParams.get('code');
     if (code !== null && !/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
-    const columns = 'SELECT code, model, created, approved, expires, customer_name FROM projector_activations';
+    const columns = 'SELECT code, model, created, approved, expires, customer_name, locked FROM projector_activations';
     if (code !== null) {
       const rows = await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
       return json({devices:rows.results});
@@ -89,17 +89,29 @@ export async function activationRoute({request, env, route, json, ownerSession, 
       publicKey = await crypto.subtle.exportKey('spki', key);
     } catch { return json({error:'Khóa thiết bị không hợp lệ.'}, 400); }
     const fingerprint = hex(await crypto.subtle.digest('SHA-256', publicKey));
-    const created = seconds();
-    await env.DB.prepare('INSERT INTO projector_activations (fingerprint,code,model,created) VALUES (?,?,?,?) ON CONFLICT(fingerprint) DO NOTHING')
-      .bind(fingerprint,hex(crypto.getRandomValues(new Uint8Array(8))).toUpperCase(),body.model,created).run();
-    const device = await env.DB.prepare('SELECT code,model,license,expires FROM projector_activations WHERE fingerprint=?').bind(fingerprint).first();
+    const checking = body.action === 'check';
+    if (!checking) {
+      const created = seconds();
+      await env.DB.prepare('INSERT INTO projector_activations (fingerprint,code,model,created) VALUES (?,?,?,?) ON CONFLICT(fingerprint) DO NOTHING')
+        .bind(fingerprint,hex(crypto.getRandomValues(new Uint8Array(8))).toUpperCase(),body.model,created).run();
+    }
+    const device = await env.DB.prepare('SELECT code,model,license,expires,locked FROM projector_activations WHERE fingerprint=?').bind(fingerprint).first();
+    if (!device && checking) return json({status:'revoked',serverTime:seconds(),license:null});
     if (!device || device.model !== body.model) return json({error:'Mẫu máy không khớp.'}, 409);
     const serverTime = seconds();
-    const status = !device.license ? 'pending' : device.expires !== null && device.expires <= serverTime ? 'expired' : 'approved';
-    return json({code:device.code,license:device.license,serverTime,status});
+    const status = device.locked ? 'locked' : !device.license ? 'pending' : device.expires !== null && device.expires <= serverTime ? 'expired' : 'approved';
+    return json({code:device.code,license:status === 'approved' ? device.license : null,serverTime,status});
   }
 
   const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : '';
+  if (body.action === 'lock' || body.action === 'unlock') {
+    if (!/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
+    const locked = body.action === 'lock' ? 1 : 0;
+    const updated = await env.DB.prepare('UPDATE projector_activations SET locked=? WHERE code=? AND approved IS NOT NULL')
+      .bind(locked,code).run();
+    if (updated.meta.changes !== 1) return json({error:'Không tìm thấy máy đã duyệt.'}, 404);
+    return json({code,locked:Boolean(locked)});
+  }
   if (body.action === 'delete') {
     if (!/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
     const deleted = await env.DB.prepare('DELETE FROM projector_activations WHERE code=?').bind(code).run();

@@ -70,7 +70,7 @@
     pendingPage = data.pendingPage;
     approvedRows.replaceChildren(...approved.map(device => {
       const row = document.createElement('tr');
-      const state = device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
+      const state = device.locked ? 'Đã khóa' : device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
       for (const value of [device.code, models[device.model] || device.model, device.customer_name || '—', eventTime(device.created), eventTime(device.approved), state]) {
         const cell = document.createElement('td');
         cell.append(value);
@@ -91,7 +91,7 @@
         nameError.textContent = '';
         nameDialog.showModal();
       });
-      actionCell.append(edit, deleteButton(device));
+      actionCell.append(edit, lockButton(device), deleteButton(device));
       row.append(actionCell);
       return row;
     }));
@@ -135,6 +135,29 @@
       (nameDialog.open ? nameError : status).textContent = error.message;
     } finally { saveName.disabled = false; }
   });
+  function lockButton(device) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn small';
+    const label = device.locked ? 'Mở khóa' : 'Khóa';
+    button.textContent = label;
+    button.setAttribute('aria-label', label + ' máy ' + device.code);
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        const detail = device.locked
+          ? 'Máy có thể nhận lại giấy phép khi kết nối mạng.'
+          : 'tvOS sẽ khóa khi lần xác minh online tiếp theo nhận được trạng thái này.';
+        if (!await confirmAction(label + ' máy chiếu?', device.code + ' · ' + detail, label)) return;
+        await read(api,{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:device.locked ? 'unlock' : 'lock',code:device.code})});
+        status.textContent = (device.locked ? 'Đã mở khóa ' : 'Đã khóa ') + device.code + '.';
+        await refresh();
+      } catch (error) { status.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+    return button;
+  }
   function deleteButton(device) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -143,9 +166,7 @@
     button.setAttribute('aria-label','Xóa mã ' + device.code);
     button.addEventListener('click', async () => {
       const detail = device.approved
-        ? device.expires === null
-          ? 'Máy đã nhận và lưu giấy phép vĩnh viễn vẫn dùng được. Nếu mất giấy phép hoặc khôi phục cài đặt gốc, cần kích hoạt lại.'
-          : 'Giấy phép đã nhận có thể còn dùng trong phiên hiện tại. Lần xin giấy phép tiếp theo, máy phải kích hoạt lại.'
+        ? 'tvOS hỗ trợ xác minh online sẽ khóa máy ở lần kiểm tra tiếp theo. Máy có thể gửi mã mới để duyệt lại.'
         : 'Máy vẫn đang gửi yêu cầu có thể xuất hiện lại với mã mới.';
       button.disabled = true;
       try {

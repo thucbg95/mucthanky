@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { onRequest } from '../functions/api/[[path]].js';
 
 const db = new DatabaseSync(':memory:');
-for (const file of ['schema.sql','migrations/0013_projector_activation.sql','migrations/0014_projector_customer_name.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
+for (const file of ['schema.sql','migrations/0013_projector_activation.sql','migrations/0014_projector_customer_name.sql','migrations/0015_projector_activation_lock.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
 const DB = {
   prepare(sql) {
     const statement = db.prepare(sql);
@@ -61,6 +61,15 @@ assert.equal((await request('admin/activation',rename,owner))[0],200);
 assert.equal((await request('admin/activation?code='+pending.code,null,owner))[1].devices[0].customer_name,'Tên mới');
 assert.equal((await request('activation/device',data))[1].license,approved.license);
 assert(Number.isInteger(approved.serverTime));
+const check = {...data,action:'check'};
+const lock = {action:'lock',code:pending.code};
+assert.equal((await request('admin/activation',lock))[0],401);
+assert.equal((await request('admin/activation',lock,owner))[0],200);
+assert.equal((await request('admin/activation?code='+pending.code,null,owner))[1].devices[0].locked,1);
+assert.equal((await request('activation/device',check))[1].status,'locked');
+assert.equal((await request('activation/device',data))[1].license,null);
+assert.equal((await request('admin/activation',{...lock,action:'unlock'},owner))[0],200);
+assert.equal((await request('activation/device',check))[1].license,approved.license);
 const timed = {publicKey:deviceKey(),model:'z7x-highlight'};
 const timedCode = (await request('activation/device',timed))[1].code;
 assert.equal((await request('admin/activation',{code:timedCode,days:7},owner))[0],200);
@@ -93,3 +102,11 @@ assert.equal(restarted.status,'pending');
 assert.notEqual(restarted.code,pending.code);
 assert(verify('sha256',payload,signer.publicKey,sig));
 console.log('Deleting a record preserves the validity of a previously issued offline signature.');
+const deletedDevice = {publicKey:deviceKey(),model:'z7x'};
+const deleteCode = (await request('activation/device',deletedDevice))[1].code;
+assert.equal((await request('admin/activation',{code:deleteCode,days:null},owner))[0],200);
+assert.equal((await request('admin/activation',{action:'delete',code:deleteCode},owner))[0],200);
+assert.equal((await request('activation/device',{...deletedDevice,action:'check'}))[1].status,'revoked');
+assert.equal((await request('admin/activation?code='+deleteCode,null,owner))[1].devices.length,0);
+assert.equal((await request('activation/device',deletedDevice))[1].status,'pending');
+console.log('Activation recheck: lock, unlock, and deletion passed');
