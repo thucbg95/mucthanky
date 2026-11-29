@@ -37,8 +37,8 @@
         cell.textContent = value;
         row.append(cell);
       }
-      const nameCell = row.cells[2];
-      nameCell.className = 'activation-customer-cell';
+      const actionCell = document.createElement('td');
+      actionCell.className = 'activation-action-cell';
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'btn small';
@@ -51,7 +51,8 @@
         nameError.textContent = '';
         nameDialog.showModal();
       });
-      nameCell.append(edit);
+      actionCell.append(edit);
+      row.append(actionCell);
       return row;
     }));
     document.getElementById('activation-approved-table').hidden = !approved.length;

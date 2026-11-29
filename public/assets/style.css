@@ -2651,6 +2651,7 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 .activation-duration label:first-child{flex:1}
 .activation-duration label:last-child{width:5rem}
 .activation-name-label{margin-block:12px 6px}
-.activation-customer-cell .btn{margin-inline-start:8px}
+.activation-action-cell{text-align:right;white-space:nowrap;padding-inline-start:12px}
+.activation-action-cell .btn{margin:0;min-height:36px;padding:6px 11px}
 @media(max-width:760px){.activation-form{grid-template-columns:repeat(2,minmax(0,1fr));max-width:32rem}}
 @media(max-width:480px){.activation-form{grid-template-columns:minmax(0,1fr);gap:9px}}
