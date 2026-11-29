@@ -2667,3 +2667,17 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 .activation-delete{margin-inline-start:6px}
 @media(max-width:480px){.activation-login{grid-template-columns:minmax(0,1fr)}}
 .activation-time-cell{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Approved projector devices: consistent table structure in both themes. */
+#activation-approved-table{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow-x:auto}
+#activation-approved-table table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.6}
+#activation-approved-table :is(th,td){padding:14px 16px;text-align:left;vertical-align:middle}
+#activation-approved-table thead th{background:var(--bg);color:var(--muted);font-weight:650;border-bottom:1px solid var(--line);white-space:nowrap}
+#activation-approved-table tbody td{background:var(--panel);color:var(--text)}
+#activation-approved-table tbody tr+tr td{border-top:1px solid var(--line)}
+#activation-approved-table tbody tr:hover td{background:color-mix(in srgb,var(--panel) 92%,var(--green) 8%)}
+#activation-approved-table td:first-child{font-family:ui-monospace,Consolas,monospace;font-size:12px;letter-spacing:.025em;white-space:nowrap}
+#activation-approved-table .activation-action-cell{text-align:right;white-space:nowrap}
+#activation-approved-table .activation-action-cell .btn{margin:0;min-height:36px;padding:6px 11px}
+#activation-approved-table .activation-action-cell .btn+.btn{margin-inline-start:8px}
+@media(max-width:760px){#activation-approved-table :is(th,td){padding:11px 12px}#activation-approved-table table{font-size:12px}}
