@@ -22,6 +22,19 @@
   const durationFilter = document.getElementById('activation-filter-duration');
   const pageSize = document.getElementById('activation-page-size');
   const date = new Intl.DateTimeFormat('vi-VN', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
+  const eventDate = new Intl.DateTimeFormat('vi-VN', {
+    day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',
+    hourCycle:'h23',timeZone:'Asia/Ho_Chi_Minh'
+  });
+  function eventTime(seconds) {
+    if (!Number.isSafeInteger(seconds) || seconds <= 0) return document.createTextNode('—');
+    const value = new Date(seconds * 1000);
+    const parts = Object.fromEntries(eventDate.formatToParts(value).map(part => [part.type,part.value]));
+    const time = document.createElement('time');
+    time.dateTime = value.toISOString();
+    time.textContent = parts.hour + ':' + parts.minute + ' ' + parts.day + '/' + parts.month + '/' + parts.year;
+    return time;
+  }
   async function read(url, options) {
     const response = await fetch(url, {cache:'no-store', ...options});
     const data = await response.json();
@@ -58,9 +71,10 @@
     approvedRows.replaceChildren(...approved.map(device => {
       const row = document.createElement('tr');
       const state = device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
-      for (const value of [device.code, models[device.model] || device.model, device.customer_name || '—', state]) {
+      for (const value of [device.code, models[device.model] || device.model, device.customer_name || '—', eventTime(device.created), eventTime(device.approved), state]) {
         const cell = document.createElement('td');
-        cell.textContent = value;
+        cell.append(value);
+        if (value instanceof HTMLTimeElement) cell.className = 'activation-time-cell';
         row.append(cell);
       }
       const actionCell = document.createElement('td');
@@ -93,12 +107,15 @@
       label.textContent = models[device.model] || device.model;
       const text = document.createElement('p');
       text.textContent = device.code;
+      const requested = document.createElement('p');
+      requested.className = 'source-list';
+      requested.append('Lúc gửi yêu cầu: ', eventTime(device.created));
       const choose = document.createElement('button');
       choose.type = 'button';
       choose.className = 'btn small';
       choose.textContent = 'Chọn mã';
       choose.addEventListener('click', () => { form.elements.code.value = device.code; form.elements.duration.focus(); });
-      row.append(label, text, choose, deleteButton(device));
+      row.append(label, text, requested, choose, deleteButton(device));
       list.append(row);
     }
     if (!devices.length) list.textContent = 'Không có yêu cầu phù hợp.';

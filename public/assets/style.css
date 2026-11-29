@@ -2666,3 +2666,4 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 #activation-turnstile{grid-column:1/-1;min-height:65px}
 .activation-delete{margin-inline-start:6px}
 @media(max-width:480px){.activation-login{grid-template-columns:minmax(0,1fr)}}
+.activation-time-cell{white-space:nowrap;font-variant-numeric:tabular-nums}
