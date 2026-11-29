@@ -3,4 +3,5 @@ Allow: /
 Disallow: /api/
 Disallow: /quan-tri/
 Disallow: /nguyen-minh-duy/
+Disallow: /active/
 Sitemap: https://mucthanky.com/sitemap.xml
