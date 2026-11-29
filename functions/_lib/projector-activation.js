@@ -132,17 +132,22 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   if (!/^[A-F0-9]{16}$/.test(code) || !(days === null || Number.isInteger(days) && days >= 1 && days <= 3650)) {
     return json({error:'Kiểm tra mã yêu cầu và thời hạn.'}, 400);
   }
-  const device = await env.DB.prepare('SELECT fingerprint,model,approved,expires FROM projector_activations WHERE code=?').bind(code).first();
+  const editDuration = body.action === 'duration';
+  const device = await env.DB.prepare('SELECT fingerprint,model,approved,expires,license FROM projector_activations WHERE code=?').bind(code).first();
   if (!device) return json({error:'Không tìm thấy mã yêu cầu.'}, 404);
   const issued = seconds();
-  if (device.approved !== null && (device.expires === null || device.expires > issued)) return json({error:'Máy đang có giấy phép còn hiệu lực.'}, 409);
+  if (editDuration && device.approved === null) return json({error:'Máy chưa được duyệt.'}, 409);
+  if (!editDuration && device.approved !== null && (device.expires === null || device.expires > issued)) return json({error:'Máy đang có giấy phép còn hiệu lực.'}, 409);
   const expires = days === null ? null : issued + days * 86400;
   const payload = utf8.encode(JSON.stringify({v:1,model:device.model,device:device.fingerprint,iat:issued,exp:expires,jti:crypto.randomUUID()}));
   const key = await crypto.subtle.importKey('pkcs8', decode(env.ACTIVATION_SIGNING_KEY), {name:'ECDSA',namedCurve:'P-256'}, false, ['sign']);
   const signature = ecdsaDer(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,payload)));
   const license = b64url(payload) + '.' + b64url(signature);
-  const updated = await env.DB.prepare('UPDATE projector_activations SET approved=?,expires=?,license=?,customer_name=COALESCE(?,customer_name) WHERE fingerprint=? AND (approved IS NULL OR expires<=?)')
-    .bind(issued,expires,license,customerName || null,device.fingerprint,issued).run();
+  const updated = editDuration
+    ? await env.DB.prepare('UPDATE projector_activations SET expires=?,license=? WHERE code=? AND approved IS NOT NULL AND license IS ?')
+      .bind(expires,license,code,device.license).run()
+    : await env.DB.prepare('UPDATE projector_activations SET approved=?,expires=?,license=?,customer_name=COALESCE(?,customer_name) WHERE fingerprint=? AND (approved IS NULL OR expires<=?)')
+      .bind(issued,expires,license,customerName || null,device.fingerprint,issued).run();
   if (updated.meta.changes !== 1) return json({error:'Yêu cầu đã được xử lý.'}, 409);
   return json({code,model:device.model,expires});
 }

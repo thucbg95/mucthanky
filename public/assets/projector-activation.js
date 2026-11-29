@@ -2,6 +2,13 @@
   const models = {'rs-pro-2':'RS Pro 2','z7x':'Z7X','z7x-highlight':'Z7X Highlight','rs-20-ultra':'RS 20 Ultra'};
   const status = document.getElementById('activation-status');
   const form = document.getElementById('activation-form');
+  const expiryDialog = document.getElementById('activation-duration-dialog');
+  const expiryForm = document.getElementById('activation-duration-form');
+  const expiryDays = expiryForm.elements.days;
+  const expiryLabel = document.getElementById('activation-edit-days-label');
+  const expiryError = document.getElementById('activation-duration-error');
+  const expirySave = expiryForm.querySelector('button[type="submit"]');
+  let expiryCode = '';
   const panel = document.getElementById('activation-panel');
   const list = document.getElementById('activation-list');
   const days = form.elements.days;
@@ -91,7 +98,7 @@
         nameError.textContent = '';
         nameDialog.showModal();
       });
-      actionCell.append(edit, lockButton(device), deleteButton(device));
+      actionCell.append(edit, durationButton(device), lockButton(device), deleteButton(device));
       row.append(actionCell);
       return row;
     }));
@@ -135,6 +142,47 @@
       (nameDialog.open ? nameError : status).textContent = error.message;
     } finally { saveName.disabled = false; }
   });
+  function updateExpiryField() {
+    expiryDays.disabled = expiryForm.elements.duration.value !== 'days';
+    expiryLabel.hidden = expiryDays.disabled;
+  }
+  expiryForm.elements.duration.addEventListener('change', updateExpiryField);
+  document.getElementById('activation-duration-cancel').addEventListener('click', () => expiryDialog.close());
+  expiryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    expirySave.disabled = true;
+    expiryError.textContent = '';
+    try {
+      await read(api,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'duration',code:expiryCode,days:expiryDays.disabled ? null : expiryDays.valueAsNumber})});
+      expiryDialog.close();
+      status.textContent = 'Đã lưu thời hạn kích hoạt.';
+      await refresh();
+    } catch (error) {
+      (expiryDialog.open ? expiryError : status).textContent = error.message;
+    } finally { expirySave.disabled = false; }
+  });
+  function durationButton(device) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn small';
+    button.textContent = 'Sửa thời hạn';
+    button.setAttribute('aria-label','Sửa thời hạn cho mã ' + device.code);
+    button.addEventListener('click', () => {
+      expiryCode = device.code;
+      const permanent = device.expires === null;
+      expiryForm.elements.duration.value = permanent ? 'permanent' : 'days';
+      expiryDays.value = permanent || device.expires * 1000 <= Date.now()
+        ? 30 : Math.min(3650, Math.ceil((device.expires * 1000 - Date.now()) / 86400000));
+      document.getElementById('activation-duration-device').textContent =
+        (models[device.model] || device.model) + ' · ' + device.code + ' · ' +
+        (permanent ? 'Vĩnh viễn' : 'Hết hạn ' + date.format(device.expires * 1000));
+      expiryError.textContent = '';
+      updateExpiryField();
+      expiryDialog.showModal();
+    });
+    return button;
+  }
   function lockButton(device) {
     const button = document.createElement('button');
     button.type = 'button';

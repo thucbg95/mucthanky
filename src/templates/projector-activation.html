@@ -70,4 +70,21 @@
     </div>
   </form>
 </dialog>
+<dialog id="activation-duration-dialog" class="admin-confirm-dialog" aria-labelledby="activation-duration-title">
+  <form method="dialog" id="activation-duration-form" class="admin-confirm-card">
+    <h2 id="activation-duration-title">Sửa thời hạn</h2>
+    <p id="activation-duration-device"></p>
+    <label class="activation-name-label" for="activation-edit-duration">Thời hạn mới
+      <select id="activation-edit-duration" name="duration" autofocus><option value="permanent">Vĩnh viễn</option><option value="days">Theo số ngày</option></select>
+    </label>
+    <label class="activation-name-label" id="activation-edit-days-label" for="activation-edit-days" hidden>Số ngày tính từ lúc lưu
+      <input id="activation-edit-days" name="days" type="number" min="1" max="3650" value="30" disabled required>
+    </label>
+    <p id="activation-duration-error" role="status"></p>
+    <div class="admin-confirm-actions">
+      <button class="btn" type="button" id="activation-duration-cancel">Quay lại</button>
+      <button class="btn primary" type="submit">Lưu thời hạn</button>
+    </div>
+  </form>
+</dialog>
 <script src="/assets/projector-activation.js?v=__ACTIVATION_VERSION__" defer></script>

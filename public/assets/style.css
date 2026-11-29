@@ -2645,7 +2645,7 @@ body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 .activation-form{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,16rem) minmax(0,14rem) max-content;align-items:end;gap:12px;margin-block:12px 26px}
 .activation-form label,.activation-name-label{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:600}
 .activation-form label span{display:contents;color:var(--muted);font-weight:400}
-.activation-form input,.activation-form select,.activation-name-label input{width:100%;height:42px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}
+.activation-form input,.activation-form select,.activation-name-label input,.activation-name-label select{width:100%;height:42px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}
 .activation-form>.btn{min-height:42px;justify-self:start}
 .activation-duration{display:flex;align-items:end;gap:8px}
 .activation-duration label:first-child{flex:1}
