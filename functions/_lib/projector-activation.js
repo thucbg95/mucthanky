@@ -47,13 +47,33 @@ export async function activationRoute({request, env, route, json, ownerSession, 
       const rows = await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
       return json({devices:rows.results});
     }
-    const page = Number(new URL(request.url).searchParams.get('approvedPage') || '1');
-    if (!Number.isInteger(page) || page < 1 || page > 100000) return json({error:'Số trang không hợp lệ.'}, 400);
-    const [pending, approved] = await Promise.all([
-      env.DB.prepare(columns + ' WHERE approved IS NULL ORDER BY created DESC,code DESC LIMIT 50').all(),
-      env.DB.prepare(columns + ' WHERE approved IS NOT NULL ORDER BY approved DESC,code DESC LIMIT 21 OFFSET ?').bind((page-1)*20).all()
-    ]);
-    return json({pending:pending.results,approved:approved.results.slice(0,20),hasMoreApproved:approved.results.length>20});
+    const params = new URL(request.url).searchParams;
+    const page = Number(params.get('approvedPage') || '1'), pendingPage = Number(params.get('pendingPage') || '1');
+    const pageSize = Number(params.get('pageSize') || '20'), model = params.get('model') || '';
+    const term = (params.get('q') || '').trim(), duration = params.get('duration') || '', sort = params.get('sort') || 'desc';
+    if (![page,pendingPage].every(n => Number.isInteger(n) && n >= 1 && n <= 100000) ||
+        ![10,20,50,100].includes(pageSize) || (model && !models.has(model)) || term.length > 100 ||
+        !['','permanent','timed','expired'].includes(duration) || !['asc','desc'].includes(sort))
+      return json({error:'Bộ lọc hoặc số trang không hợp lệ.'},400);
+    const clauses = [], values = [];
+    if (model) { clauses.push('model=?'); values.push(model); }
+    if (term) { clauses.push('(instr(lower(code),lower(?))>0 OR instr(lower(customer_name),lower(?))>0)'); values.push(term,term); }
+    if (duration === 'permanent') clauses.push('approved IS NOT NULL AND expires IS NULL');
+    if (duration === 'timed') { clauses.push('expires>?'); values.push(seconds()); }
+    if (duration === 'expired') { clauses.push('expires<=?'); values.push(seconds()); }
+    const suffix = clauses.length ? ' AND ' + clauses.join(' AND ') : '';
+    const direction = sort === 'asc' ? 'ASC' : 'DESC';
+    async function section(approved, requestedPage) {
+      const where = ' WHERE approved IS ' + (approved ? 'NOT NULL' : 'NULL') + suffix;
+      const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM projector_activations' + where).bind(...values).first();
+      const total = Number(count.total), pages = Math.max(1,Math.ceil(total/pageSize)), current = Math.min(requestedPage,pages);
+      const rows = await env.DB.prepare(columns + where + ' ORDER BY ' + (approved ? 'approved' : 'created') + ' ' + direction + ',code ' + direction + ' LIMIT ? OFFSET ?').bind(...values,pageSize,(current-1)*pageSize).all();
+      return {rows:rows.results,total,page:current,pages};
+    }
+    const [pending, approved] = await Promise.all([section(false,pendingPage),section(true,page)]);
+    return json({pending:pending.rows,approved:approved.rows,hasMoreApproved:approved.page<approved.pages,
+      pendingTotal:pending.total,approvedTotal:approved.total,pendingPage:pending.page,approvedPage:approved.page,
+      pendingPages:pending.pages,approvedPages:approved.pages,pageSize});
   }
   if (request.method !== 'POST') return json({error:'Phương thức không được hỗ trợ.'}, 405);
   if (!isDevice && request.headers.get('Origin') !== new URL(request.url).origin) return json({error:'Nguồn yêu cầu không hợp lệ.'}, 403);

@@ -68,3 +68,16 @@ const timedLicense = (await request('activation/device',timed))[1];
 const claims = JSON.parse(Buffer.from(timedLicense.license.split('.')[0],'base64url'));
 assert.equal(claims.exp-claims.iat,7*86400);
 console.log('Projector activation: request, owner cookie, origin checks, permanent and timed signatures passed');
+
+// Filters must apply before pagination, including pending devices beyond the old 50-row cap.
+for (let i=0;i<85;i++) db.prepare('INSERT INTO projector_activations (fingerprint,code,model,created,approved,expires,customer_name) VALUES (?,?,?,?,?,?,?)').run('filter-'+i,('F'+i.toString(16)).padStart(16,'0').toUpperCase(),i%2?'z7x':'rs-pro-2',1000+i,i<25?2000+i:null,i<25?(i%2?1:null):null,'Khách '+i);
+const [filteredStatus,filtered] = await request('admin/activation?q=Khách&model=rs-pro-2&pageSize=10&sort=asc',null,owner);
+assert.equal(filteredStatus,200);assert.equal(filtered.approvedTotal,13);assert.equal(filtered.pendingTotal,30);assert.equal(filtered.approved.length,10);assert.equal(filtered.approvedPages,2);assert(filtered.approved.every(d=>d.model==='rs-pro-2'));
+const second = (await request('admin/activation?q=Khách&model=rs-pro-2&pageSize=10&approvedPage=2&sort=asc',null,owner))[1];
+assert.equal(second.approved.length,3);assert(!second.approved.some(d=>filtered.approved.some(first=>first.code===d.code)));
+const expired = (await request('admin/activation?q=Khách&duration=expired',null,owner))[1];assert.equal(expired.approvedTotal,12);assert.equal(expired.pendingTotal,0);
+const empty = (await request('admin/activation?q=not-found&approvedPage=99',null,owner))[1];assert.equal(empty.approvedTotal,0);assert.equal(empty.approvedPage,1);
+assert.equal((await request('admin/activation?model=unknown',null,owner))[0],400);assert.equal((await request('admin/activation?pageSize=1000',null,owner))[0],400);
+console.log('Activation filters: search, model, expiry, counts, page sizes and pagination passed');
+
+const laterPending=(await request('admin/activation?q=Khách&model=rs-pro-2&pageSize=10&pendingPage=3&sort=asc',null,owner))[1];assert.equal(laterPending.pendingPage,3);assert.equal(laterPending.pending.length,10);assert(!laterPending.pending.some(d=>filtered.pending.some(first=>first.code===d.code)));

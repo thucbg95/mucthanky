@@ -18,17 +18,25 @@
       </div>
       <button class="btn" type="submit">Duyệt kích hoạt</button>
     </form>
-    <section aria-labelledby="activation-requests"><h2 id="activation-requests">Chờ duyệt</h2><div id="activation-list" class="admin-comment-list"></div></section>
+    <div class="activation-controls" role="group" aria-label="Tìm kiếm và lọc máy chiếu">
+      <div class="episode-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="activation-search" type="search" maxlength="100" placeholder="Tìm mã yêu cầu hoặc tên khách hàng…" aria-label="Tìm mã yêu cầu hoặc tên khách hàng"></div>
+      <div class="episode-sort-controls sort-controls" role="group" aria-label="Sắp xếp thiết bị"><button class="sort-button sort-control-button" type="button" data-activation-sort="desc" aria-label="Mới nhất trước" aria-pressed="true"><svg class="sort-direction-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-6 7 7 7-7"/></svg></button><button class="sort-button sort-control-button" type="button" data-activation-sort="asc" aria-label="Cũ nhất trước" aria-pressed="false"><svg class="sort-direction-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m7 6-7-7-7 7"/></svg></button></div>
+      <label class="schedule-page-size">Máy chiếu<select id="activation-model"><option value="">Tất cả</option><option value="rs-pro-2">RS Pro 2</option><option value="z7x">Z7X</option><option value="z7x-highlight">Z7X Highlight</option><option value="rs-20-ultra">RS 20 Ultra</option></select></label>
+      <label class="schedule-page-size">Thời hạn<select id="activation-filter-duration"><option value="">Tất cả</option><option value="permanent">Vĩnh viễn</option><option value="timed">Còn thời hạn</option><option value="expired">Đã hết hạn</option></select></label>
+      <label class="schedule-page-size">Mỗi trang<select id="activation-page-size"><option value="10">10 máy</option><option value="20" selected>20 máy</option><option value="50">50 máy</option><option value="100">100 máy</option></select></label>
+    </div>
+    <section aria-labelledby="activation-requests"><h2 id="activation-requests">Chờ duyệt</h2><p id="activation-pending-count" class="source-list" aria-live="polite"></p><div id="activation-list" class="admin-comment-list"></div><nav id="activation-pending-pagination" class="comment-pagination" aria-label="Phân trang chờ duyệt" hidden></nav></section>
     <section aria-labelledby="activation-approved-title">
       <h2 id="activation-approved-title">Đã duyệt</h2>
+      <p id="activation-approved-count" class="source-list" aria-live="polite"></p>
       <p id="activation-approved-empty" hidden>Chưa có thiết bị đã duyệt.</p>
       <div id="activation-approved-table" style="overflow-x:auto" hidden tabindex="0" role="region" aria-label="Danh sách thiết bị đã duyệt">
         <table style="width:100%;min-width:34rem;text-align:start">
-          <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Máy chiếu</th><th scope="col">Tên khách hàng</th><th scope="col" class="activation-action-cell">Thao tác</th></tr></thead>
+          <thead><tr><th scope="col">Mã yêu cầu</th><th scope="col">Máy chiếu</th><th scope="col">Tên khách hàng</th><th scope="col">Thời hạn</th><th scope="col" class="activation-action-cell">Thao tác</th></tr></thead>
           <tbody id="activation-approved"></tbody>
         </table>
       </div>
-      <div id="activation-pagination" class="actions" hidden><button type="button" id="activation-prev" class="btn small" disabled>Trang trước</button><button type="button" id="activation-next" class="btn small" disabled>Trang sau</button></div>
+      <nav id="activation-pagination" class="comment-pagination" aria-label="Phân trang đã duyệt" hidden></nav>
     </section>
   </div>
 </section>

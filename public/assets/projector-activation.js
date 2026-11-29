@@ -8,8 +8,6 @@
   const submit = form.querySelector('button');
   const api = '/api/admin/activation';
   const approvedRows = document.getElementById('activation-approved');
-  const previous = document.getElementById('activation-prev');
-  const next = document.getElementById('activation-next');
   const dialog = document.getElementById('activation-confirm');
   const nameDialog = document.getElementById('activation-name-dialog');
   const nameForm = document.getElementById('activation-name-form');
@@ -18,6 +16,11 @@
   let editingCode = '';
   let devices = [];
   let approvedPage = 1;
+  let pendingPage = 1, sort = 'desc', requestId = 0;
+  const search = document.getElementById('activation-search');
+  const modelFilter = document.getElementById('activation-model');
+  const durationFilter = document.getElementById('activation-filter-duration');
+  const pageSize = document.getElementById('activation-page-size');
   const date = new Intl.DateTimeFormat('vi-VN', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
   async function read(url, options) {
     const response = await fetch(url, {cache:'no-store', ...options});
@@ -25,10 +28,33 @@
     if (!response.ok) throw new Error(data.error || 'Không xử lý được yêu cầu.');
     return data;
   }
-  async function refresh(page = approvedPage) {
-    const {pending, approved, hasMoreApproved} = await read(api + '?approvedPage=' + page);
+  function pagination(kind, page, pages, total, size) {
+    const count = document.getElementById('activation-' + kind + '-count');
+    count.textContent = total ? `Hiển thị ${(page-1)*size+1}–${Math.min(page*size,total)} trong ${total} máy · Trang ${page}/${pages} (${size} máy/trang)` : 'Không có thiết bị phù hợp.';
+    const nav = document.getElementById(kind === 'approved' ? 'activation-pagination' : 'activation-pending-pagination');
+    nav.replaceChildren();
+    nav.hidden = pages <= 1;
+    const button = (label, target, disabled = false) => {
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = 'btn small'; item.textContent = label; item.disabled = disabled;
+      if (target === page && /^\d+$/.test(label)) item.setAttribute('aria-current','page');
+      item.addEventListener('click', () => refresh(kind === 'approved' ? target : approvedPage, kind === 'pending' ? target : pendingPage).catch(error => { status.textContent = error.message; }));
+      nav.append(item);
+    };
+    button('Trang trước',page-1,page===1);
+    const numbers = [...new Set([1,page-1,page,page+1,pages])].filter(n => n>=1 && n<=pages).sort((a,b)=>a-b);
+    numbers.forEach((n,i) => { if (i && n-numbers[i-1]>1) { const gap=document.createElement('span'); gap.textContent='…'; nav.append(gap); } button(String(n),n); });
+    button('Trang sau',page+1,page===pages);
+  }
+  async function refresh(page = approvedPage, pendingRequestedPage = pendingPage) {
+    const id = ++requestId;
+    const params = new URLSearchParams({approvedPage:page,pendingPage:pendingRequestedPage,pageSize:pageSize.value,q:search.value.trim(),model:modelFilter.value,duration:durationFilter.value,sort});
+    const data = await read(api + '?' + params);
+    if (id !== requestId) return;
+    const {pending, approved} = data;
     devices = pending;
-    approvedPage = page;
+    approvedPage = data.approvedPage;
+    pendingPage = data.pendingPage;
     approvedRows.replaceChildren(...approved.map(device => {
       const row = document.createElement('tr');
       const state = device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
@@ -57,9 +83,8 @@
     }));
     document.getElementById('activation-approved-table').hidden = !approved.length;
     document.getElementById('activation-approved-empty').hidden = Boolean(approved.length);
-    document.getElementById('activation-pagination').hidden = page === 1 && !hasMoreApproved;
-    previous.disabled = page === 1;
-    next.disabled = !hasMoreApproved;
+    pagination('approved',approvedPage,data.approvedPages,data.approvedTotal,data.pageSize);
+    pagination('pending',pendingPage,data.pendingPages,data.pendingTotal,data.pageSize);
     list.replaceChildren();
     for (const device of devices) {
       const row = document.createElement('article');
@@ -76,7 +101,7 @@
       row.append(label, text, choose);
       list.append(row);
     }
-    if (!devices.length) list.textContent = 'Chưa có yêu cầu.';
+    if (!devices.length) list.textContent = 'Không có yêu cầu phù hợp.';
   }
   document.getElementById('activation-name-cancel').addEventListener('click', () => nameDialog.close());
   nameForm.addEventListener('submit', async event => {
@@ -101,12 +126,15 @@
       dialog.addEventListener('close', () => resolve(dialog.returnValue === 'approve'), {once:true});
     });
   }
-  for (const [button, step] of [[previous,-1],[next,1]]) {
-    button.addEventListener('click', async () => {
-      try { await refresh(approvedPage + step); }
-      catch (error) { status.textContent = error.message; }
-    });
-  }
+  let searchTimer;
+  const filter = () => { ++requestId; clearTimeout(searchTimer); searchTimer = setTimeout(() => refresh(1,1).catch(error => { status.textContent = error.message; }),250); };
+  search.addEventListener('input',filter);
+  for (const input of [modelFilter,durationFilter,pageSize]) input.addEventListener('change',filter);
+  for (const button of document.querySelectorAll('[data-activation-sort]')) button.addEventListener('click', () => {
+    sort = button.dataset.activationSort;
+    for (const item of document.querySelectorAll('[data-activation-sort]')) item.setAttribute('aria-pressed',String(item===button));
+    filter();
+  });
   form.elements.duration.addEventListener('change', () => {
     days.disabled = form.elements.duration.value !== 'days';
     document.getElementById('activation-days-label').hidden = days.disabled;
@@ -126,7 +154,7 @@
       status.textContent = 'Đã duyệt ' + (models[result.model] || result.model) + '.';
       form.elements.code.value = '';
       form.elements.customerName.value = '';
-      await refresh(1);
+      await refresh(1,1);
     } catch (error) { status.textContent = error.message; }
     finally { submit.disabled = false; submit.focus(); }
   });
