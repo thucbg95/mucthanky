@@ -11,6 +11,11 @@
   const previous = document.getElementById('activation-prev');
   const next = document.getElementById('activation-next');
   const dialog = document.getElementById('activation-confirm');
+  const nameDialog = document.getElementById('activation-name-dialog');
+  const nameForm = document.getElementById('activation-name-form');
+  const nameError = document.getElementById('activation-name-error');
+  const saveName = nameForm.querySelector('button[type=submit]');
+  let editingCode = '';
   let devices = [];
   let approvedPage = 1;
   const date = new Intl.DateTimeFormat('vi-VN', {dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'});
@@ -32,6 +37,21 @@
         cell.textContent = value;
         row.append(cell);
       }
+      const nameCell = row.cells[2];
+      nameCell.className = 'activation-customer-cell';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn small';
+      edit.textContent = 'Sửa tên';
+      edit.setAttribute('aria-label','Sửa tên khách hàng cho mã ' + device.code);
+      edit.addEventListener('click', () => {
+        editingCode = device.code;
+        nameForm.elements.customerName.value = device.customer_name || '';
+        document.getElementById('activation-name-device').textContent = (models[device.model] || device.model) + ' · ' + device.code;
+        nameError.textContent = '';
+        nameDialog.showModal();
+      });
+      nameCell.append(edit);
       return row;
     }));
     document.getElementById('activation-approved-table').hidden = !approved.length;
@@ -57,6 +77,21 @@
     }
     if (!devices.length) list.textContent = 'Chưa có yêu cầu.';
   }
+  document.getElementById('activation-name-cancel').addEventListener('click', () => nameDialog.close());
+  nameForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    saveName.disabled = true;
+    nameError.textContent = '';
+    try {
+      await read(api,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'rename',code:editingCode,customerName:nameForm.elements.customerName.value})});
+      nameDialog.close();
+      status.textContent = 'Đã lưu tên khách hàng.';
+      await refresh();
+    } catch (error) {
+      (nameDialog.open ? nameError : status).textContent = error.message;
+    } finally { saveName.disabled = false; }
+  });
   function confirmApproval(message) {
     document.getElementById('activation-confirm-copy').textContent = message;
     dialog.returnValue = '';

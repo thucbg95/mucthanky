@@ -84,6 +84,13 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   const customerName = typeof body.customerName === 'string' ? body.customerName.trim().normalize('NFC') : '';
   if ((body.customerName !== undefined && typeof body.customerName !== 'string') ||
       customerName.length > 100 || /[\p{Cc}]/u.test(customerName)) return json({error:'Tên khách hàng không hợp lệ.'}, 400);
+  if (body.action === 'rename') {
+    if (!/^[A-F0-9]{16}$/.test(code) || typeof body.customerName !== 'string') return json({error:'Thông tin sửa tên không hợp lệ.'}, 400);
+    const updated = await env.DB.prepare('UPDATE projector_activations SET customer_name=? WHERE code=? AND approved IS NOT NULL')
+      .bind(customerName || null,code).run();
+    if (updated.meta.changes !== 1) return json({error:'Không tìm thấy máy đã duyệt.'}, 404);
+    return json({code,customerName});
+  }
   if (!/^[A-F0-9]{16}$/.test(code) || !(days === null || Number.isInteger(days) && days >= 1 && days <= 3650)) {
     return json({error:'Kiểm tra mã yêu cầu và thời hạn.'}, 400);
   }

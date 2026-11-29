@@ -1,15 +1,22 @@
 <section class="wrap">
   <div class="section-head"><div><h1>Kích hoạt phần mềm máy chiếu</h1><p id="activation-status" role="status">Đang kiểm tra phiên đăng nhập…</p></div><a class="btn" href="/nguyen-minh-duy/">Quản trị website</a></div>
   <div id="activation-panel" hidden>
-    <form id="activation-form" class="admin-role-form" style="display:grid;gap:1rem;max-width:35rem">
-      <label for="activation-code">Mã yêu cầu trên máy chiếu</label>
-      <input id="activation-code" name="code" required maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off" spellcheck="false">
-      <label for="activation-customer-name">Tên khách hàng (không bắt buộc)</label>
-      <input id="activation-customer-name" name="customerName" maxlength="100" autocomplete="off">
-      <label for="activation-duration">Thời hạn</label>
-      <select id="activation-duration" name="duration"><option value="permanent">Vĩnh viễn</option><option value="days">Theo số ngày</option></select>
-      <label id="activation-days-label" for="activation-days" hidden>Số ngày <input id="activation-days" name="days" type="number" min="1" max="3650" value="30" disabled></label>
-      <div><button class="btn" type="submit">Duyệt kích hoạt</button></div>
+    <form id="activation-form" class="activation-form">
+      <label for="activation-code">Mã yêu cầu
+        <input id="activation-code" name="code" required maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off" spellcheck="false">
+      </label>
+      <label for="activation-customer-name">Tên khách hàng <span>(không bắt buộc)</span>
+        <input id="activation-customer-name" name="customerName" maxlength="100" autocomplete="off">
+      </label>
+      <div class="activation-duration">
+        <label for="activation-duration">Thời hạn
+          <select id="activation-duration" name="duration"><option value="permanent">Vĩnh viễn</option><option value="days">Theo số ngày</option></select>
+        </label>
+        <label id="activation-days-label" for="activation-days" hidden>Số ngày
+          <input id="activation-days" name="days" type="number" min="1" max="3650" value="30" disabled>
+        </label>
+      </div>
+      <button class="btn" type="submit">Duyệt kích hoạt</button>
     </form>
     <section aria-labelledby="activation-requests"><h2 id="activation-requests">Chờ duyệt</h2><div id="activation-list" class="admin-comment-list"></div></section>
     <section aria-labelledby="activation-approved-title">
@@ -32,6 +39,20 @@
     <div class="admin-confirm-actions">
       <button class="btn" value="cancel" autofocus>Quay lại</button>
       <button class="btn primary" value="approve">Đồng ý duyệt</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="activation-name-dialog" class="admin-confirm-dialog" aria-labelledby="activation-name-title">
+  <form method="dialog" id="activation-name-form" class="admin-confirm-card">
+    <h2 id="activation-name-title">Sửa tên khách hàng</h2>
+    <p id="activation-name-device"></p>
+    <label class="activation-name-label" for="activation-new-name">Tên khách hàng
+      <input id="activation-new-name" name="customerName" maxlength="100" autofocus>
+    </label>
+    <p id="activation-name-error" role="status"></p>
+    <div class="admin-confirm-actions">
+      <button class="btn" type="button" id="activation-name-cancel">Quay lại</button>
+      <button class="btn primary" type="submit">Lưu tên</button>
     </div>
   </form>
 </dialog>
