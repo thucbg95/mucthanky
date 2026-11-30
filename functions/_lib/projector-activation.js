@@ -1,4 +1,4 @@
-const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra']);
+const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra','play-3']);
 const utf8 = new TextEncoder();
 const seconds = () => Math.floor(Date.now() / 1000);
 const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');

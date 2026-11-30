@@ -70,7 +70,7 @@ assert.equal((await request('activation/device',check))[1].status,'locked');
 assert.equal((await request('activation/device',data))[1].license,null);
 assert.equal((await request('admin/activation',{...lock,action:'unlock'},owner))[0],200);
 assert.equal((await request('activation/device',check))[1].license,approved.license);
-const timed = {publicKey:deviceKey(),model:'z7x-highlight'};
+const timed = {publicKey:deviceKey(),model:'play-3'};
 const timedCode = (await request('activation/device',timed))[1].code;
 assert.equal((await request('admin/activation',{code:timedCode,days:7},owner))[0],200);
 const timedLicense = (await request('activation/device',timed))[1];

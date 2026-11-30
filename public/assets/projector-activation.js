@@ -1,5 +1,5 @@
 (() => {
-  const models = {'rs-pro-2':'RS Pro 2','z7x':'Z7X','z7x-highlight':'Z7X Highlight','rs-20-ultra':'RS 20 Ultra'};
+  const models = {'rs-pro-2':'RS Pro 2','z7x':'Z7X','z7x-highlight':'Z7X Highlight','rs-20-ultra':'RS 20 Ultra','play-3':'Play 3'};
   const status = document.getElementById('activation-status');
   const form = document.getElementById('activation-form');
   const expiryDialog = document.getElementById('activation-duration-dialog');
