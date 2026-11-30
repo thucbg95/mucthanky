@@ -58,10 +58,13 @@
 </dialog>
 <dialog id="activation-name-dialog" class="admin-confirm-dialog" aria-labelledby="activation-name-title">
   <form method="dialog" id="activation-name-form" class="admin-confirm-card">
-    <h2 id="activation-name-title">Sửa tên khách hàng</h2>
+    <h2 id="activation-name-title">Sửa tên máy và khách hàng</h2>
     <p id="activation-name-device"></p>
     <label class="activation-name-label" for="activation-new-name">Tên khách hàng
       <input id="activation-new-name" name="customerName" maxlength="100" autofocus>
+    </label>
+    <label class="activation-name-label" for="activation-new-machine-name">Tên máy
+      <input id="activation-new-machine-name" name="machineName" maxlength="100" placeholder="Để trống để dùng tên mẫu máy">
     </label>
     <p id="activation-name-error" role="status"></p>
     <div class="admin-confirm-actions">

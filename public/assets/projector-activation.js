@@ -78,7 +78,7 @@
     approvedRows.replaceChildren(...approved.map(device => {
       const row = document.createElement('tr');
       const state = device.locked ? 'Đã khóa' : device.expires === null ? 'Vĩnh viễn' : device.expires * 1000 <= Date.now() ? 'Đã hết hạn' : 'Đến ' + date.format(device.expires * 1000);
-      for (const value of [device.code, models[device.model] || device.model, device.customer_name || '—', eventTime(device.created), eventTime(device.approved), state]) {
+      for (const value of [device.code, device.machine_name || models[device.model] || device.model, device.customer_name || '—', eventTime(device.created), eventTime(device.approved), state]) {
         const cell = document.createElement('td');
         cell.append(value);
         if (value instanceof HTMLTimeElement) cell.className = 'activation-time-cell';
@@ -90,11 +90,12 @@
       edit.type = 'button';
       edit.className = 'btn small';
       edit.textContent = 'Sửa tên';
-      edit.setAttribute('aria-label','Sửa tên khách hàng cho mã ' + device.code);
+      edit.setAttribute('aria-label','Sửa tên máy và khách hàng cho mã ' + device.code);
       edit.addEventListener('click', () => {
         editingCode = device.code;
         nameForm.elements.customerName.value = device.customer_name || '';
-        document.getElementById('activation-name-device').textContent = (models[device.model] || device.model) + ' · ' + device.code;
+        nameForm.elements.machineName.value = device.machine_name || '';
+        document.getElementById('activation-name-device').textContent = (device.machine_name || models[device.model] || device.model) + ' · ' + device.code;
         nameError.textContent = '';
         nameDialog.showModal();
       });
@@ -111,7 +112,7 @@
       const row = document.createElement('article');
       row.className = 'admin-comment-card';
       const label = document.createElement('strong');
-      label.textContent = models[device.model] || device.model;
+      label.textContent = device.machine_name || models[device.model] || device.model;
       const text = document.createElement('p');
       text.textContent = device.code;
       const requested = document.createElement('p');
@@ -134,9 +135,9 @@
     nameError.textContent = '';
     try {
       await read(api,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'rename',code:editingCode,customerName:nameForm.elements.customerName.value})});
+        body:JSON.stringify({action:'rename',code:editingCode,customerName:nameForm.elements.customerName.value,machineName:nameForm.elements.machineName.value})});
       nameDialog.close();
-      status.textContent = 'Đã lưu tên khách hàng.';
+      status.textContent = 'Đã lưu tên máy và khách hàng.';
       await refresh();
     } catch (error) {
       (nameDialog.open ? nameError : status).textContent = error.message;
@@ -175,7 +176,7 @@
       expiryDays.value = permanent || device.expires * 1000 <= Date.now()
         ? 30 : Math.min(3650, Math.ceil((device.expires * 1000 - Date.now()) / 86400000));
       document.getElementById('activation-duration-device').textContent =
-        (models[device.model] || device.model) + ' · ' + device.code + ' · ' +
+        (device.machine_name || models[device.model] || device.model) + ' · ' + device.code + ' · ' +
         (permanent ? 'Vĩnh viễn' : 'Hết hạn ' + date.format(device.expires * 1000));
       expiryError.textContent = '';
       updateExpiryField();
@@ -260,7 +261,7 @@
       const customerName = form.elements.customerName.value.trim();
       const requestedDays = days.disabled ? null : Number(days.value);
       const duration = requestedDays === null ? 'vĩnh viễn' : requestedDays + ' ngày';
-      if (!await confirmAction('Xác nhận kích hoạt', 'Duyệt ' + (models[device.model] || device.model) + ' · ' + code + ' · ' + duration + (customerName ? ' · ' + customerName : '') + '?', 'Đồng ý duyệt')) return;
+      if (!await confirmAction('Xác nhận kích hoạt', 'Duyệt ' + (device.machine_name || models[device.model] || device.model) + ' · ' + code + ' · ' + duration + (customerName ? ' · ' + customerName : '') + '?', 'Đồng ý duyệt')) return;
       const result = await read(api, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,days:requestedDays,customerName})});
       status.textContent = 'Đã duyệt ' + (models[result.model] || result.model) + '.';
       form.elements.code.value = '';

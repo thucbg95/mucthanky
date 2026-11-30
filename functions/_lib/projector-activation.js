@@ -38,11 +38,19 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   const isDevice = route === 'activation/device';
   if (!isDevice && !await ownerSession(request, env)) return json({error:'Hãy đăng nhập bằng tài khoản chủ website.'}, 401);
   if (!env.ACTIVATION_SIGNING_KEY || !env.DB || !env.RATE_LIMIT_SALT) return json({error:'Dịch vụ kích hoạt chưa được cấu hình.'}, 503);
+  // Upgrade older installations on an authenticated management request only.
+  if (!isDevice) {
+    const schema = await env.DB.prepare('PRAGMA table_info(projector_activations)').all();
+    if (!schema.results.some(column => column.name === 'machine_name')) {
+      try { await env.DB.prepare('ALTER TABLE projector_activations ADD COLUMN machine_name TEXT').run(); }
+      catch (error) { if (!/duplicate column/i.test(String(error.message))) throw error; }
+    }
+  }
 
   if (route === 'admin/activation' && request.method === 'GET') {
     const code = new URL(request.url).searchParams.get('code');
     if (code !== null && !/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
-    const columns = 'SELECT code, model, created, approved, expires, customer_name, locked FROM projector_activations';
+    const columns = 'SELECT code, model, created, approved, expires, customer_name, machine_name, locked FROM projector_activations';
     if (code !== null) {
       const rows = await env.DB.prepare(columns + ' WHERE code=?').bind(code).all();
       return json({devices:rows.results});
@@ -57,7 +65,7 @@ export async function activationRoute({request, env, route, json, ownerSession, 
       return json({error:'Bộ lọc hoặc số trang không hợp lệ.'},400);
     const clauses = [], values = [];
     if (model) { clauses.push('model=?'); values.push(model); }
-    if (term) { clauses.push('(instr(lower(code),lower(?))>0 OR instr(lower(customer_name),lower(?))>0)'); values.push(term,term); }
+    if (term) { clauses.push('(instr(lower(code),lower(?))>0 OR instr(lower(customer_name),lower(?))>0 OR instr(lower(machine_name),lower(?))>0)'); values.push(term,term,term); }
     if (duration === 'permanent') clauses.push('approved IS NOT NULL AND expires IS NULL');
     if (duration === 'timed') { clauses.push('expires>?'); values.push(seconds()); }
     if (duration === 'expired') { clauses.push('expires<=?'); values.push(seconds()); }
@@ -124,8 +132,11 @@ export async function activationRoute({request, env, route, json, ownerSession, 
       customerName.length > 100 || /[\p{Cc}]/u.test(customerName)) return json({error:'Tên khách hàng không hợp lệ.'}, 400);
   if (body.action === 'rename') {
     if (!/^[A-F0-9]{16}$/.test(code) || typeof body.customerName !== 'string') return json({error:'Thông tin sửa tên không hợp lệ.'}, 400);
-    const updated = await env.DB.prepare('UPDATE projector_activations SET customer_name=? WHERE code=? AND approved IS NOT NULL')
-      .bind(customerName || null,code).run();
+    const machineName = typeof body.machineName === 'string' ? body.machineName.trim().normalize('NFC') : '';
+    if (body.machineName !== undefined && (typeof body.machineName !== 'string' || machineName.length > 100 || /[\p{Cc}]/u.test(machineName))) return json({error:'Tên máy không hợp lệ.'},400);
+    const updated = body.machineName === undefined
+      ? await env.DB.prepare('UPDATE projector_activations SET customer_name=? WHERE code=? AND approved IS NOT NULL').bind(customerName || null,code).run()
+      : await env.DB.prepare('UPDATE projector_activations SET customer_name=?,machine_name=? WHERE code=? AND approved IS NOT NULL').bind(customerName || null,machineName || null,code).run();
     if (updated.meta.changes !== 1) return json({error:'Không tìm thấy máy đã duyệt.'}, 404);
     return json({code,customerName});
   }
