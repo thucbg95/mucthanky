@@ -13,9 +13,10 @@
 <script src="/assets/app.js?v=9b66ba00fefc" defer></script>
 <style>
 .kids-main{max-width:920px;min-height:55vh;padding-top:30px;padding-bottom:24px}
+.kids-main .section-head>div{width:100%}
 .kids-muted{color:var(--muted)}
-.kids-controls{grid-template-columns:repeat(2,minmax(0,1fr));max-width:46rem;align-items:end;margin-top:20px}
-.kids-controls label{margin-top:4px}
+.kids-controls{grid-template-columns:repeat(2,minmax(0,1fr));max-width:46rem;align-items:end;gap:16px 18px;margin-top:20px}
+.kids-controls label{margin-top:0}
 .kids-controls input,.kids-controls select,.kids-login input{width:100%;height:42px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}
 .kids-password{position:relative;display:flex;align-items:center}
 .kids-password input{padding-right:54px}
@@ -23,13 +24,16 @@
 .kids-password-toggle:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--text)}
 .kids-password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kids-password-help{font-size:13px;line-height:1.6;margin:8px 0 0}
-.kids-note{padding:13px 16px;margin:18px 0 0;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--panel));color:var(--muted)}
+.kids-note{padding:12px 15px;margin:4px 0 0;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--gold) 8%,var(--panel));color:var(--muted);line-height:1.6}
+.kids-full{grid-column:1/-1}
 .kids-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .kids-actions button,.kids-login button{min-height:42px;padding:8px 14px;border:1px solid var(--green);border-radius:8px;background:var(--green);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .kids-actions .kids-danger{background:#a53e3e;border-color:#a53e3e}
 .kids-actions .kids-secondary{background:transparent;color:var(--text);border-color:var(--line)}
 .kids-actions button:disabled,.kids-login button:disabled{opacity:.55;cursor:wait}
-.kids-status{min-height:28px;margin:18px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.kids-status{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--panel) 92%,var(--gold) 8%);color:var(--text);line-height:1.55}
+.kids-status[data-state="success"]{border-left-color:var(--green);background:color-mix(in srgb,var(--panel) 90%,var(--green) 10%)}
+.kids-status[data-state="error"]{border-left-color:#c65353;background:color-mix(in srgb,var(--panel) 90%,#c65353 10%)}
 .kids-login{grid-template-columns:repeat(2,minmax(0,1fr));max-width:34rem;margin-block:12px 26px}
 .kids-login button{justify-self:start}
 #kids-turnstile{margin-top:14px;min-height:65px}
@@ -51,7 +55,7 @@
 </header>
 <main id="main">
   <section class="wrap kids-main" aria-labelledby="kids-title">
-    <div class="section-head"><div><h1 id="kids-title">Khóa học vui</h1><p>Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p></div></div>
+    <div class="section-head"><div><h1 id="kids-title">Khóa học vui</h1><p>Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p><div id="status" class="kids-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div></div></div>
     <div id="signin">
       <h2 class="sr-only">Đăng nhập quản trị</h2>
       <p class="kids-muted">Đăng nhập ngay tại trang này bằng tài khoản chủ website.</p>
@@ -70,11 +74,10 @@
       <label for="question-count">Số câu đúng để mở khóa<input id="question-count" type="number" min="1" max="50" value="10" required></label>
       <label for="apply-grade">Áp dụng khối câu hỏi<select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></label>
       <label for="password">Mật khẩu mở khóa trên TV<div class="kids-password"><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Để trống nếu không đổi"><button class="kids-password-toggle" id="password-toggle" type="button" aria-label="Hiện mật khẩu vừa nhập" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="kids-muted kids-password-help">Để trống nếu không đổi mật khẩu. Nút mắt chỉ hiện giá trị bạn vừa nhập.</span></label>
-      <p class="kids-note" style="grid-column:1/-1">Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm. Để đổi mật khẩu, nhập mật khẩu mới ở ô trên; sau khi lưu, giá trị mới vẫn hiển thị trong phiên này và sẽ được ẩn lại khi tải lại trang.</p>
-      <p class="kids-muted" style="grid-column:1/-1">Khi bé nhập đúng mật khẩu trên TV, khóa học sẽ được bỏ qua cho đến khi bạn thay đổi thiết lập tại đây. Mật khẩu được kiểm tra trực tiếp với website.</p>
-      <div class="kids-actions" style="grid-column:1/-1"><button class="btn" id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
+      <p class="kids-note kids-full">Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm. Nhập mật khẩu mới để đổi; biểu tượng mắt sẽ hiện giá trị bạn vừa nhập.</p>
+      <p class="kids-muted kids-full">Khi bé nhập đúng mật khẩu trên TV, khóa học được bỏ qua đến khi bạn thay đổi thiết lập. TV cần Internet để đồng bộ.</p>
+      <div class="kids-actions kids-full"><button class="btn" id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
     </form>
-    <div id="status" class="kids-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
     <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
   </section>
 </main>
@@ -84,14 +87,14 @@
 <script>
 (()=>{
 const statusEl=document.querySelector('#status'),form=document.querySelector('#controls'),signin=document.querySelector('#signin'),login=document.querySelector('#login-form'),loginButton=document.querySelector('#login-submit');let captchaToken='',captchaWidget;
-const say=s=>statusEl.textContent=s;
+const say=(s,state='info')=>{statusEl.textContent=s;statusEl.dataset.state=state};
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||('Lỗi '+r.status));return d}
 function initCaptcha(){fetch('/config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Không tải được cấu hình xác minh.');return r.json()}).then(config=>{if(!config.turnstileSiteKey)throw Error('Chủ website chưa cấu hình Turnstile.');window.kidsTurnstileReady=()=>{captchaWidget=window.turnstile.render('#kids-turnstile',{sitekey:config.turnstileSiteKey,action:'admin_login',theme:'dark',size:matchMedia('(max-width:420px)').matches?'compact':'normal',callback:value=>{captchaToken=value;loginButton.disabled=false;say('Đã xác minh. Nhập tài khoản và mật khẩu rồi đăng nhập.')},'expired-callback':()=>{captchaToken='';loginButton.disabled=true;say('Xác minh đã hết hạn. Hãy xác minh lại.')},'error-callback':()=>{captchaToken='';loginButton.disabled=true;say('Không tải được xác minh chống spam.')}})};const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtkKidsTurnstileReady&render=explicit';script.async=true;script.defer=true;script.onerror=()=>say('Không tải được xác minh chống spam.');window.mtkKidsTurnstileReady=()=>{window.kidsTurnstileReady()};document.head.append(script)}).catch(e=>say(e.message))}
 async function showControls(){const c=await api('/api/admin/kids-config');document.querySelector('#mode').value=c.mode;document.querySelector('#minutes').value=c.minutes;document.querySelector('#grade').value=c.pendingGrade||c.grade;document.querySelector('#apply-grade').value=c.pendingGrade?'next':'now';document.querySelector('#question-count').value=c.questionCount||10;signin.classList.add('kids-hidden');form.classList.remove('kids-hidden');say('Đã đăng nhập. Cấu hình hiện tại: '+(c.mode==='strict'?'đang khóa':c.mode==='off'?'đã tắt':'chu kỳ '+c.minutes+' phút')+' · '+(c.grade==='middle'?'THCS':'Tiểu học')+' · '+(c.questionCount||10)+' câu đúng'+(c.forceLock?' · khóa ngay đang bật':''))}
-async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.');initCaptcha()}catch(e){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say(e.message==='Failed to fetch'?'Dịch vụ chưa được kết nối. Kiểm tra Internet rồi thử lại.':e.message);initCaptcha()}}
+async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.')}catch(e){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say(e.message==='Failed to fetch'?'Dịch vụ chưa được kết nối. Kiểm tra Internet rồi thử lại.':e.message,'error');initCaptcha()}}
 login.addEventListener('submit',async e=>{e.preventDefault();if(!captchaToken){say('Hãy hoàn tất xác minh trước khi đăng nhập.');return}loginButton.disabled=true;say('Đang đăng nhập…');try{await api('/api/admin/auth-token',{username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:captchaToken});login.reset();captchaToken='';await showControls()}catch(e){say(e.message);captchaToken='';if(window.turnstile&&captchaWidget!==undefined)window.turnstile.reset(captchaWidget);loginButton.disabled=true}});
 document.querySelector('#password-toggle').addEventListener('click',e=>{const input=document.querySelector('#password'),show=input.type==='password';input.type=show?'text':'password';e.currentTarget.setAttribute('aria-pressed',String(show));e.currentTarget.setAttribute('aria-label',show?'Ẩn mật khẩu vừa nhập':'Hiện mật khẩu vừa nhập')});
-async function save(extra={}){const buttons=[document.querySelector('#save'),document.querySelector('#lock-now'),document.querySelector('#unlock-now')];buttons.forEach(b=>b.disabled=true);say('Đang gửi cấu hình lên website…');try{const body={mode:document.querySelector('#mode').value,minutes:Number(document.querySelector('#minutes').value),grade:document.querySelector('#grade').value,questionCount:Number(document.querySelector('#question-count').value),applyGrade:document.querySelector('#apply-grade').value,forceLock:false,...extra};const pass=document.querySelector('#password').value;if(pass)body.password=pass;const result=await api('/api/admin/kids-config',body);const savedMessage=pass?'Đã lưu mật khẩu mới. Giá trị vẫn được giữ trong ô để bạn xem; tải lại trang sẽ ẩn nó.':'Đã lưu cấu hình.';say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':extra.mode==='timed'?'Đã gửi lệnh mở khóa; chu kỳ xem được đặt lại.':savedMessage);if(result.config){say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':'Đã lưu. TV sẽ đồng bộ cấu hình trong khoảng 10 giây.'+(pass?' Mật khẩu mới vẫn được giữ trong ô.':''))}}catch(e){say(e.message);if(e.message.includes('đăng nhập')){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden')}}finally{buttons.forEach(b=>b.disabled=false)}}
+async function save(extra={}){const buttons=[document.querySelector('#save'),document.querySelector('#lock-now'),document.querySelector('#unlock-now')];buttons.forEach(b=>b.disabled=true);say('Đang gửi cấu hình lên website…');try{const body={mode:document.querySelector('#mode').value,minutes:Number(document.querySelector('#minutes').value),grade:document.querySelector('#grade').value,questionCount:Number(document.querySelector('#question-count').value),applyGrade:document.querySelector('#apply-grade').value,forceLock:false,...extra};const pass=document.querySelector('#password').value;if(pass)body.password=pass;await api('/api/admin/kids-config',body);const savedMessage=pass?'Đã lưu cấu hình và mật khẩu mới. Mật khẩu vẫn hiện trong ô đến khi tải lại trang.':'Đã lưu cấu hình.';if(extra.forceLock)say('Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.','success');else if(extra.mode==='timed')say('Đã gửi lệnh mở khóa và đặt lại chu kỳ xem.','success');else say(savedMessage+' TV sẽ đồng bộ trong khoảng 10 giây.','success')}catch(e){say(e.message,'error');if(e.message.includes('đăng nhập')){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden')}}finally{buttons.forEach(b=>b.disabled=false)}}
 form.addEventListener('submit',e=>{e.preventDefault();save()});document.querySelector('#lock-now').addEventListener('click',()=>save({forceLock:true}));document.querySelector('#unlock-now').addEventListener('click',()=>save({forceLock:false,mode:'timed'}));load();
 })();
 </script>
