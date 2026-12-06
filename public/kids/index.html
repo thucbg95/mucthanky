@@ -1,29 +1,102 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#10191d"><title>Khóa học vui · Mục Thần Ký</title>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script>(function(){try{var saved=localStorage.getItem('mtk-theme-v2');try{saved=JSON.parse(saved)}catch(e){}if(saved==='light'||saved==='dark')document.documentElement.dataset.theme=saved}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f8f7f3">
+<title>Khóa học vui · Mục Thần Ký</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/app.js" defer></script>
 <style>
-:root{color-scheme:dark;--bg:#10191d;--panel:#19272b;--line:#304246;--text:#eef4ef;--muted:#a9b7b3;--accent:#d4e6a5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#24363a,var(--bg) 65%);color:var(--text);font:16px/1.55 system-ui,sans-serif;padding:28px 16px}.wrap{max-width:760px;margin:auto}.panel{background:rgba(25,39,43,.96);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,5vw,38px);box-shadow:0 18px 60px #0005}h1{margin:0;color:var(--accent);font-size:clamp(26px,5vw,38px)}h2{font-size:19px;margin:20px 0 10px}.sub,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.grid{grid-template-columns:1fr}}label{display:block;font-weight:650;margin:14px 0 6px}select,input{display:block;width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#10191d;color:var(--text);font:inherit}button,.button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--accent);color:#182421;font:700 15px system-ui;padding:12px 16px;cursor:pointer;text-decoration:none;margin:8px 8px 0 0;min-height:46px}button:disabled{opacity:.55;cursor:wait}button.danger{background:#cf7774;color:#fff}button.secondary{background:#34464a;color:#fff}.actions{margin-top:18px}.notice{padding:14px 16px;border-radius:12px;background:#22373b;margin:16px 0}.hidden{display:none!important}#status{min-height:28px}small{color:var(--muted)}#kids-turnstile{margin-top:14px;min-height:65px}
-</style></head><body><main class="wrap"><section class="panel">
-<h1>🌟 Khóa học vui</h1><p class="sub">Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p>
-<section id="signin" class="hidden"><h2>Đăng nhập chủ website</h2><p class="muted">Đăng nhập ngay tại trang này bằng tài khoản chủ website.</p><form id="login-form"><label for="username">Tài khoản</label><input id="username" name="username" autocomplete="username" required><label for="login-password">Mật khẩu</label><input id="login-password" name="password" type="password" autocomplete="current-password" required><div id="kids-turnstile"></div><button id="login-submit" type="submit" disabled>Đăng nhập</button></form></section>
-<form id="controls" class="hidden"><div class="grid">
-<div><label for="mode">Chế độ</label><select id="mode"><option value="timed">Xem theo chu kỳ</option><option value="strict">Khóa đến khi phụ huynh mở</option><option value="off">Tạm tắt khóa học</option></select></div>
-<div><label for="minutes">Thời gian xem mỗi lượt (phút)</label><input id="minutes" type="number" min="1" max="240" value="20" required></div>
-<div><label for="grade">Đối tượng câu hỏi</label><select id="grade"><option value="primary">Tiểu học</option><option value="middle">THCS</option></select></div>
-<div><label for="question-count">Số câu đúng để mở khóa</label><input id="question-count" type="number" min="1" max="50" value="10" required></div>
-<div><label for="apply-grade">Áp dụng khối câu hỏi</label><select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></div>
-<div><label for="password">Mật khẩu mở khóa trên TV</label><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Để trống nếu không đổi"></div></div>
-<p class="muted">Khi bé nhập đúng mật khẩu trên TV, khóa học sẽ được bỏ qua cho đến khi bạn thay đổi thiết lập tại đây. Mật khẩu được kiểm tra trực tiếp với website.</p>
-<div class="actions"><button id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="danger">Khóa ngay</button><button id="unlock-now" type="button" class="secondary">Mở khóa ngay</button></div></form>
-<div id="status" class="notice" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
-<p class="muted"><small>Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</small></p>
-</section></main><script>
+.kids-main{padding-top:34px;padding-bottom:64px;min-height:65vh}
+.kids-panel{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,42px);border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 16px 44px #10201a12}
+.kids-panel h1{font-size:clamp(30px,5vw,42px);margin:0 0 8px}
+.kids-panel h2{font-size:clamp(20px,3vw,25px);margin:24px 0 10px}
+.kids-subtitle,.kids-muted{color:var(--muted)}
+.kids-subtitle{margin-bottom:24px}
+.kids-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.kids-field label{display:block;font-weight:600;margin:13px 0 6px}
+.kids-field input,.kids-field select,.kids-login input{width:100%;min-height:48px;padding:10px 13px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text)}
+.kids-password{position:relative;display:flex;align-items:center}
+.kids-password input{padding-right:54px}
+.kids-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:40px;border:0;border-radius:4px;background:transparent;color:var(--muted)}
+.kids-password-toggle:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--text)}
+.kids-password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kids-password-help{font-size:13px;line-height:1.6;margin:8px 0 0}
+.kids-note{padding:13px 16px;margin:18px 0 0;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--panel));color:var(--muted)}
+.kids-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.kids-actions button,.kids-login button{min-height:46px;padding:10px 17px;border:1px solid var(--green);border-radius:4px;background:var(--green);color:#fff;font-weight:600}
+.kids-actions .kids-danger{background:#a53e3e;border-color:#a53e3e}
+.kids-actions .kids-secondary{background:transparent;color:var(--text);border-color:var(--line)}
+.kids-actions button:disabled,.kids-login button:disabled{opacity:.55;cursor:wait}
+.kids-status{min-height:28px;margin:18px 0 0;padding:12px 15px;border-radius:4px;background:color-mix(in srgb,var(--green) 9%,var(--panel));color:var(--text)}
+.kids-login{max-width:500px}
+.kids-login label{display:block;font-weight:600;margin:14px 0 6px}
+.kids-login button{margin-top:15px}
+#kids-turnstile{margin-top:14px;min-height:65px}
+.kids-footnote{margin:18px 0 0;font-size:13px}
+.kids-hidden{display:none!important}
+@media(max-width:620px){.kids-main{padding-top:20px}.kids-grid{grid-template-columns:1fr}.kids-actions{display:grid}.kids-actions button{width:100%;margin:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua điều hướng</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="Mục Thần Ký — trang chủ"><span class="brand-art"><img src="/assets/logo-transparent.png" alt="Logo phim Mục Thần Ký" width="190" height="100"></span><span class="brand-name"><strong>Mục Thần Ký</strong><small>Khám phá thế giới Tần Mục</small></span></a>
+    <nav id="nav" aria-label="Điều hướng chính"><a href="/phim/">Xem phim</a><a href="/truyen/">Đọc truyện</a><a href="/nhan-vat/">Nhân vật</a><a href="/bach-khoa/">Bách khoa</a><a href="/cong-dong/">Cộng đồng</a><a href="/tai-khoan/">Tài khoản</a></nav>
+    <button class="icon-button" data-search aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Tìm kiếm</span></button>
+    <button class="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">☰</button>
+  </div>
+  <div class="reading-progress" aria-hidden="true"><span></span></div>
+</header>
+<main id="main" class="wrap kids-main">
+  <section class="kids-panel" aria-labelledby="kids-title">
+    <h1 id="kids-title">🌟 Khóa học vui</h1>
+    <p class="kids-subtitle">Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p>
+
+    <section id="signin" class="kids-hidden">
+      <h2>Đăng nhập chủ website</h2>
+      <p class="kids-muted">Đăng nhập ngay tại trang này bằng tài khoản chủ website.</p>
+      <form id="login-form" class="kids-login">
+        <label for="username">Tài khoản</label><input id="username" name="username" autocomplete="username" required>
+        <label for="login-password">Mật khẩu</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <div id="kids-turnstile"></div>
+        <button id="login-submit" type="submit" disabled>Đăng nhập</button>
+      </form>
+    </section>
+
+    <form id="controls" class="kids-hidden">
+      <div class="kids-grid">
+        <div class="kids-field"><label for="mode">Chế độ</label><select id="mode"><option value="timed">Xem theo chu kỳ</option><option value="strict">Khóa đến khi phụ huynh mở</option><option value="off">Tạm tắt khóa học</option></select></div>
+        <div class="kids-field"><label for="minutes">Thời gian xem mỗi lượt (phút)</label><input id="minutes" type="number" min="1" max="240" value="20" required></div>
+        <div class="kids-field"><label for="grade">Đối tượng câu hỏi</label><select id="grade"><option value="primary">Tiểu học</option><option value="middle">THCS</option></select></div>
+        <div class="kids-field"><label for="question-count">Số câu đúng để mở khóa</label><input id="question-count" type="number" min="1" max="50" value="10" required></div>
+        <div class="kids-field"><label for="apply-grade">Áp dụng khối câu hỏi</label><select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></div>
+        <div class="kids-field"><label for="password">Mật khẩu mở khóa trên TV</label><div class="kids-password"><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Để trống nếu không đổi"><button class="kids-password-toggle" id="password-toggle" type="button" aria-label="Hiện mật khẩu vừa nhập" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="kids-muted kids-password-help">Để trống nếu không đổi mật khẩu. Nút mắt chỉ hiện giá trị bạn vừa nhập.</p></div>
+      </div>
+      <p class="kids-note">Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm. Để đổi mật khẩu, nhập mật khẩu mới ở ô trên; sau khi lưu, giá trị mới vẫn hiển thị trong phiên này và sẽ được ẩn lại khi tải lại trang.</p>
+      <p class="kids-muted">Khi bé nhập đúng mật khẩu trên TV, khóa học sẽ được bỏ qua cho đến khi bạn thay đổi thiết lập tại đây. Mật khẩu được kiểm tra trực tiếp với website.</p>
+      <div class="kids-actions"><button id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
+    </form>
+    <div id="status" class="kids-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
+    <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
+  </section>
+</main>
+<dialog class="search-dialog" id="search-dialog" aria-label="Tìm kiếm bách khoa"><div class="dialog-head"><span class="eyebrow">TÌM TRONG BÁCH KHOA</span><button data-close aria-label="Đóng tìm kiếm">×</button></div><label for="search-input">Nhân vật, thần thông, địa danh…</label><input id="search-input" type="search" placeholder="Tìm Tần Mục, Bá thể, Linh Thai…" autocomplete="off"><p class="search-hint">Hỗ trợ tên tiếng Việt không dấu và tên gọi khác. Ctrl / ⌘ + K để tìm nhanh.</p><div class="search-results" id="search-results" aria-live="polite"></div></dialog>
+<script>
 const statusEl=document.querySelector('#status'),form=document.querySelector('#controls'),signin=document.querySelector('#signin'),login=document.querySelector('#login-form'),loginButton=document.querySelector('#login-submit');let captchaToken='',captchaWidget;
 const say=s=>statusEl.textContent=s;
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||('Lỗi '+r.status));return d}
 function initCaptcha(){fetch('/config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Không tải được cấu hình xác minh.');return r.json()}).then(config=>{if(!config.turnstileSiteKey)throw Error('Chủ website chưa cấu hình Turnstile.');window.kidsTurnstileReady=()=>{captchaWidget=window.turnstile.render('#kids-turnstile',{sitekey:config.turnstileSiteKey,action:'admin_login',theme:'dark',size:matchMedia('(max-width:420px)').matches?'compact':'normal',callback:value=>{captchaToken=value;loginButton.disabled=false;say('Đã xác minh. Nhập tài khoản và mật khẩu rồi đăng nhập.')},'expired-callback':()=>{captchaToken='';loginButton.disabled=true;say('Xác minh đã hết hạn. Hãy xác minh lại.')},'error-callback':()=>{captchaToken='';loginButton.disabled=true;say('Không tải được xác minh chống spam.')}})};const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtkKidsTurnstileReady&render=explicit';script.async=true;script.defer=true;script.onerror=()=>say('Không tải được xác minh chống spam.');window.mtkKidsTurnstileReady=()=>{window.kidsTurnstileReady()};document.head.append(script)}).catch(e=>say(e.message))}
-async function showControls(){const c=await api('/api/admin/kids-config');document.querySelector('#mode').value=c.mode;document.querySelector('#minutes').value=c.minutes;document.querySelector('#grade').value=c.pendingGrade||c.grade;document.querySelector('#apply-grade').value=c.pendingGrade?'next':'now';document.querySelector('#question-count').value=c.questionCount||10;signin.classList.add('hidden');form.classList.remove('hidden');say('Đã đăng nhập. Cấu hình hiện tại: '+(c.mode==='strict'?'đang khóa':c.mode==='off'?'đã tắt':'chu kỳ '+c.minutes+' phút')+' · '+(c.grade==='middle'?'THCS':'Tiểu học')+' · '+(c.questionCount||10)+' câu đúng'+(c.forceLock?' · khóa ngay đang bật':''))}
-async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('hidden');form.classList.add('hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.');initCaptcha()}catch(e){say(e.message)}}
+async function showControls(){const c=await api('/api/admin/kids-config');document.querySelector('#mode').value=c.mode;document.querySelector('#minutes').value=c.minutes;document.querySelector('#grade').value=c.pendingGrade||c.grade;document.querySelector('#apply-grade').value=c.pendingGrade?'next':'now';document.querySelector('#question-count').value=c.questionCount||10;signin.classList.add('kids-hidden');form.classList.remove('kids-hidden');say('Đã đăng nhập. Cấu hình hiện tại: '+(c.mode==='strict'?'đang khóa':c.mode==='off'?'đã tắt':'chu kỳ '+c.minutes+' phút')+' · '+(c.grade==='middle'?'THCS':'Tiểu học')+' · '+(c.questionCount||10)+' câu đúng'+(c.forceLock?' · khóa ngay đang bật':''))}
+async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.');initCaptcha()}catch(e){say(e.message)}}
 login.addEventListener('submit',async e=>{e.preventDefault();if(!captchaToken){say('Hãy hoàn tất xác minh trước khi đăng nhập.');return}loginButton.disabled=true;say('Đang đăng nhập…');try{await api('/api/admin/auth-token',{username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:captchaToken});login.reset();captchaToken='';await showControls()}catch(e){say(e.message);captchaToken='';if(window.turnstile&&captchaWidget!==undefined)window.turnstile.reset(captchaWidget);loginButton.disabled=true}});
-async function save(extra={}){const buttons=[document.querySelector('#save'),document.querySelector('#lock-now'),document.querySelector('#unlock-now')];buttons.forEach(b=>b.disabled=true);say('Đang gửi cấu hình lên website…');try{const body={mode:document.querySelector('#mode').value,minutes:Number(document.querySelector('#minutes').value),grade:document.querySelector('#grade').value,questionCount:Number(document.querySelector('#question-count').value),applyGrade:document.querySelector('#apply-grade').value,forceLock:false,...extra};const pass=document.querySelector('#password').value;if(pass)body.password=pass;const result=await api('/api/admin/kids-config',body);document.querySelector('#password').value='';say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':extra.mode==='timed'?'Đã gửi lệnh mở khóa; chu kỳ xem được đặt lại.':'Đã lưu và đồng bộ thiết lập với Chromecast.');if(result.config){const c=result.config;say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':'Đã lưu. TV sẽ đồng bộ cấu hình trong khoảng 10 giây.')} }catch(e){say(e.message);if(e.message.includes('đăng nhập')){signin.classList.remove('hidden');form.classList.add('hidden')}}finally{buttons.forEach(b=>b.disabled=false)}}
+document.querySelector('#password-toggle').addEventListener('click',e=>{const input=document.querySelector('#password'),show=input.type==='password';input.type=show?'text':'password';e.currentTarget.setAttribute('aria-pressed',String(show));e.currentTarget.setAttribute('aria-label',show?'Ẩn mật khẩu vừa nhập':'Hiện mật khẩu vừa nhập')});
+async function save(extra={}){const buttons=[document.querySelector('#save'),document.querySelector('#lock-now'),document.querySelector('#unlock-now')];buttons.forEach(b=>b.disabled=true);say('Đang gửi cấu hình lên website…');try{const body={mode:document.querySelector('#mode').value,minutes:Number(document.querySelector('#minutes').value),grade:document.querySelector('#grade').value,questionCount:Number(document.querySelector('#question-count').value),applyGrade:document.querySelector('#apply-grade').value,forceLock:false,...extra};const pass=document.querySelector('#password').value;if(pass)body.password=pass;const result=await api('/api/admin/kids-config',body);const savedMessage=pass?'Đã lưu mật khẩu mới. Giá trị vẫn được giữ trong ô để bạn xem; tải lại trang sẽ ẩn nó.':'Đã lưu cấu hình.';say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':extra.mode==='timed'?'Đã gửi lệnh mở khóa; chu kỳ xem được đặt lại.':savedMessage);if(result.config){say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':'Đã lưu. TV sẽ đồng bộ cấu hình trong khoảng 10 giây.'+(pass?' Mật khẩu mới vẫn được giữ trong ô.':''))}}catch(e){say(e.message);if(e.message.includes('đăng nhập')){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden')}}finally{buttons.forEach(b=>b.disabled=false)}}
 form.addEventListener('submit',e=>{e.preventDefault();save()});document.querySelector('#lock-now').addEventListener('click',()=>save({forceLock:true}));document.querySelector('#unlock-now').addEventListener('click',()=>save({forceLock:false,mode:'timed'}));load();
-</script></body></html>
+</script>
+</body>
+</html>
