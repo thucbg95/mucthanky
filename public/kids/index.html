@@ -7,17 +7,15 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#f8f7f3">
 <title>Khóa học vui · Mục Thần Ký</title>
-<link rel="stylesheet" href="/assets/style.css">
-<script src="/assets/app.js" defer></script>
+<link rel="stylesheet" href="/assets/style.css?v=ac390fdc9fe6">
+<link rel="stylesheet" href="/assets/theme-light.css?v=a93a0345f2d1">
+<script src="/assets/app.js?v=9b66ba00fefc" defer></script>
 <style>
-.kids-main{max-width:920px;padding-top:34px;padding-bottom:64px;min-height:55vh}
-.kids-panel{padding:clamp(22px,5vw,38px);border:1px solid var(--line);border-radius:7px;background:var(--panel)}
-.kids-panel h2{font-size:clamp(20px,3vw,25px);margin:24px 0 10px}
-.kids-subtitle,.kids-muted{color:var(--muted)}
-.kids-subtitle{margin-bottom:24px}
-.kids-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
-.kids-field label{display:block;font-weight:600;margin:13px 0 6px}
-.kids-field input,.kids-field select,.kids-login input{width:100%;min-height:48px;padding:10px 13px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text)}
+.kids-main{max-width:920px;min-height:55vh;padding-top:30px;padding-bottom:24px}
+.kids-muted{color:var(--muted)}
+.kids-controls{grid-template-columns:repeat(2,minmax(0,1fr));max-width:46rem;align-items:end;margin-top:20px}
+.kids-controls label{margin-top:4px}
+.kids-controls input,.kids-controls select,.kids-login input{width:100%;height:42px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}
 .kids-password{position:relative;display:flex;align-items:center}
 .kids-password input{padding-right:54px}
 .kids-password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:40px;border:0;border-radius:4px;background:transparent;color:var(--muted)}
@@ -25,72 +23,62 @@
 .kids-password-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kids-password-help{font-size:13px;line-height:1.6;margin:8px 0 0}
 .kids-note{padding:13px 16px;margin:18px 0 0;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--panel));color:var(--muted)}
-.kids-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.kids-actions button,.kids-login button{min-height:46px;padding:10px 17px;border:1px solid var(--green);border-radius:4px;background:var(--green);color:#fff;font-weight:600}
+.kids-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.kids-actions button,.kids-login button{min-height:42px;padding:8px 14px;border:1px solid var(--green);border-radius:8px;background:var(--green);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .kids-actions .kids-danger{background:#a53e3e;border-color:#a53e3e}
 .kids-actions .kids-secondary{background:transparent;color:var(--text);border-color:var(--line)}
 .kids-actions button:disabled,.kids-login button:disabled{opacity:.55;cursor:wait}
-.kids-status{min-height:28px;margin:18px 0 0;padding:12px 15px;border-radius:4px;background:color-mix(in srgb,var(--green) 9%,var(--panel));color:var(--text)}
-.kids-login{max-width:500px}
-.kids-login label{display:block;font-weight:600;margin:14px 0 6px}
-.kids-login button{margin-top:15px}
+.kids-status{min-height:28px;margin:18px 0 0;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+.kids-login{grid-template-columns:repeat(2,minmax(0,1fr));max-width:34rem;margin-block:12px 26px}
+.kids-login button{justify-self:start}
 #kids-turnstile{margin-top:14px;min-height:65px}
 .kids-footnote{margin:18px 0 0;font-size:13px}
 .kids-hidden{display:none!important}
-@media(max-width:620px){.kids-main{padding-top:20px}.kids-grid{grid-template-columns:1fr}.kids-actions{display:grid}.kids-actions button{width:100%;margin:0}}
+@media(max-width:760px){.kids-main{padding-top:22px}.kids-controls,.kids-login{grid-template-columns:minmax(0,1fr);max-width:32rem}.kids-actions{display:grid}.kids-actions button{width:100%;margin:0}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Bỏ qua điều hướng</a>
+<a class="skip" href="#main">Đến nội dung chính</a>
 <header>
   <div class="wrap nav">
     <a class="brand" href="/" aria-label="Mục Thần Ký — trang chủ"><span class="brand-art"><img src="/assets/logo-transparent.png" alt="Logo phim Mục Thần Ký" width="190" height="100"></span><span class="brand-name"><strong>Mục Thần Ký</strong><small>Khám phá thế giới Tần Mục</small></span></a>
     <nav id="nav" aria-label="Điều hướng chính"><a href="/phim/">Xem phim</a><a href="/truyen/">Đọc truyện</a><a href="/nhan-vat/">Nhân vật</a><a href="/bach-khoa/">Bách khoa</a><a href="/cong-dong/">Cộng đồng</a><a href="/tai-khoan/">Tài khoản</a></nav>
     <button class="icon-button" data-search aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span>Tìm kiếm</span></button>
+    <button class="icon-button theme-toggle" data-theme-toggle aria-label="Chuyển giao diện sáng tối" title="Chuyển giao diện sáng tối"><span aria-hidden="true"><svg class="theme-icon theme-contrast-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg></span></button>
     <button class="menu-toggle" aria-controls="nav" aria-expanded="false" aria-label="Mở menu">☰</button>
   </div>
-  <div class="reading-progress" aria-hidden="true"><span></span></div>
 </header>
 <main id="main">
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="eyebrow">QUẢN LÝ THIẾT BỊ TRẺ EM</span>
-      <h1 id="kids-title">Khóa học vui</h1>
-      <p>Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p>
-    </div>
-  </section>
-  <div class="wrap kids-main">
-  <section class="kids-panel" aria-labelledby="kids-title">
-
-    <section id="signin">
-      <h2>Đăng nhập chủ website</h2>
+  <section class="wrap kids-main" aria-labelledby="kids-title">
+    <div class="section-head"><div><h1 id="kids-title">Khóa học vui</h1><p>Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p></div></div>
+    <div id="signin">
+      <h2 class="sr-only">Đăng nhập quản trị</h2>
       <p class="kids-muted">Đăng nhập ngay tại trang này bằng tài khoản chủ website.</p>
-      <form id="login-form" class="kids-login">
-        <label for="username">Tài khoản</label><input id="username" name="username" autocomplete="username" required>
-        <label for="login-password">Mật khẩu</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      <form id="login-form" class="activation-form activation-login kids-login">
+        <label for="username">Tài khoản<input id="username" name="username" autocomplete="username" required></label>
+        <label for="login-password">Mật khẩu<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
         <div id="kids-turnstile"></div>
-        <button id="login-submit" type="submit" disabled>Đăng nhập</button>
+        <button class="btn" id="login-submit" type="submit" disabled>Đăng nhập</button>
       </form>
-    </section>
+    </div>
 
-    <form id="controls" class="kids-hidden">
-      <div class="kids-grid">
-        <div class="kids-field"><label for="mode">Chế độ</label><select id="mode"><option value="timed">Xem theo chu kỳ</option><option value="strict">Khóa đến khi phụ huynh mở</option><option value="off">Tạm tắt khóa học</option></select></div>
-        <div class="kids-field"><label for="minutes">Thời gian xem mỗi lượt (phút)</label><input id="minutes" type="number" min="1" max="240" value="20" required></div>
-        <div class="kids-field"><label for="grade">Đối tượng câu hỏi</label><select id="grade"><option value="primary">Tiểu học</option><option value="middle">THCS</option></select></div>
-        <div class="kids-field"><label for="question-count">Số câu đúng để mở khóa</label><input id="question-count" type="number" min="1" max="50" value="10" required></div>
-        <div class="kids-field"><label for="apply-grade">Áp dụng khối câu hỏi</label><select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></div>
-        <div class="kids-field"><label for="password">Mật khẩu mở khóa trên TV</label><div class="kids-password"><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Để trống nếu không đổi"><button class="kids-password-toggle" id="password-toggle" type="button" aria-label="Hiện mật khẩu vừa nhập" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="kids-muted kids-password-help">Để trống nếu không đổi mật khẩu. Nút mắt chỉ hiện giá trị bạn vừa nhập.</p></div>
-      </div>
-      <p class="kids-note">Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm. Để đổi mật khẩu, nhập mật khẩu mới ở ô trên; sau khi lưu, giá trị mới vẫn hiển thị trong phiên này và sẽ được ẩn lại khi tải lại trang.</p>
-      <p class="kids-muted">Khi bé nhập đúng mật khẩu trên TV, khóa học sẽ được bỏ qua cho đến khi bạn thay đổi thiết lập tại đây. Mật khẩu được kiểm tra trực tiếp với website.</p>
-      <div class="kids-actions"><button id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
+    <form id="controls" class="activation-form kids-controls kids-hidden">
+      <label for="mode">Chế độ<select id="mode"><option value="timed">Xem theo chu kỳ</option><option value="strict">Khóa đến khi phụ huynh mở</option><option value="off">Tạm tắt khóa học</option></select></label>
+      <label for="minutes">Thời gian xem mỗi lượt (phút)<input id="minutes" type="number" min="1" max="240" value="20" required></label>
+      <label for="grade">Đối tượng câu hỏi<select id="grade"><option value="primary">Tiểu học</option><option value="middle">THCS</option></select></label>
+      <label for="question-count">Số câu đúng để mở khóa<input id="question-count" type="number" min="1" max="50" value="10" required></label>
+      <label for="apply-grade">Áp dụng khối câu hỏi<select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></label>
+      <label for="password">Mật khẩu mở khóa trên TV<div class="kids-password"><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Để trống nếu không đổi"><button class="kids-password-toggle" id="password-toggle" type="button" aria-label="Hiện mật khẩu vừa nhập" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><span class="kids-muted kids-password-help">Để trống nếu không đổi mật khẩu. Nút mắt chỉ hiện giá trị bạn vừa nhập.</span></label>
+      <p class="kids-note" style="grid-column:1/-1">Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm. Để đổi mật khẩu, nhập mật khẩu mới ở ô trên; sau khi lưu, giá trị mới vẫn hiển thị trong phiên này và sẽ được ẩn lại khi tải lại trang.</p>
+      <p class="kids-muted" style="grid-column:1/-1">Khi bé nhập đúng mật khẩu trên TV, khóa học sẽ được bỏ qua cho đến khi bạn thay đổi thiết lập tại đây. Mật khẩu được kiểm tra trực tiếp với website.</p>
+      <div class="kids-actions" style="grid-column:1/-1"><button class="btn" id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
     </form>
     <div id="status" class="kids-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
     <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
   </section>
-  </div>
 </main>
+<footer><div class="wrap"><div class="footer-top"><div><a class="brand" href="/"><span class="brand-art"><img src="/assets/logo-transparent.png" alt="Logo phim Mục Thần Ký" width="190" height="100"></span><span class="brand-name"><strong>Mục Thần Ký</strong><small>Một thế giới. Vạn điều khám phá.</small></span></a></div><div class="footer-links"><a href="/gioi-thieu/">Về dự án</a><a href="/cong-dong/">Cộng đồng</a><a href="/tai-khoan/">Tài khoản</a><a href="https://www.facebook.com/mucthanky.official" target="_blank" rel="noopener noreferrer">Fanpage Facebook <svg class="link-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a href="https://www.facebook.com/groups/mucthanky" target="_blank" rel="noopener noreferrer">Group Facebook <svg class="link-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a href="/kham-pha/">Du ngoạn Đại Khư</a><a href="/chinh-sach/">Quyền riêng tư</a><a href="/dieu-khoan/">Điều khoản sử dụng</a></div></div></div></footer>
+<button class="back-top" id="back-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden><svg class="top-progress" viewBox="0 0 48 48" aria-hidden="true"><circle class="top-meter" cx="24" cy="24" r="21" pathLength="100"/></svg><svg class="top-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span class="top-label">Về đầu trang</span></button>
 <dialog class="search-dialog" id="search-dialog" aria-label="Tìm kiếm bách khoa"><div class="dialog-head"><span class="eyebrow">TÌM TRONG BÁCH KHOA</span><button data-close aria-label="Đóng tìm kiếm">×</button></div><label for="search-input">Nhân vật, thần thông, địa danh…</label><input id="search-input" type="search" placeholder="Tìm Tần Mục, Bá thể, Linh Thai…" autocomplete="off"><p class="search-hint">Hỗ trợ tên tiếng Việt không dấu và tên gọi khác. Ctrl / ⌘ + K để tìm nhanh.</p><div class="search-results" id="search-results" aria-live="polite"></div></dialog>
 <script>
 (()=>{
