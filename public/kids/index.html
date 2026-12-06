@@ -10,9 +10,8 @@
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/app.js" defer></script>
 <style>
-.kids-main{padding-top:34px;padding-bottom:64px;min-height:65vh}
-.kids-panel{max-width:820px;margin:0 auto;padding:clamp(22px,5vw,42px);border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:0 16px 44px #10201a12}
-.kids-panel h1{font-size:clamp(30px,5vw,42px);margin:0 0 8px}
+.kids-main{max-width:920px;padding-top:34px;padding-bottom:64px;min-height:55vh}
+.kids-panel{padding:clamp(22px,5vw,38px);border:1px solid var(--line);border-radius:7px;background:var(--panel)}
 .kids-panel h2{font-size:clamp(20px,3vw,25px);margin:24px 0 10px}
 .kids-subtitle,.kids-muted{color:var(--muted)}
 .kids-subtitle{margin-bottom:24px}
@@ -52,12 +51,18 @@
   </div>
   <div class="reading-progress" aria-hidden="true"><span></span></div>
 </header>
-<main id="main" class="wrap kids-main">
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">QUẢN LÝ THIẾT BỊ TRẺ EM</span>
+      <h1 id="kids-title">Khóa học vui</h1>
+      <p>Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p>
+    </div>
+  </section>
+  <div class="wrap kids-main">
   <section class="kids-panel" aria-labelledby="kids-title">
-    <h1 id="kids-title">🌟 Khóa học vui</h1>
-    <p class="kids-subtitle">Quản lý khóa xem trên Chromecast và chọn bộ câu hỏi cho từng độ tuổi.</p>
 
-    <section id="signin" class="kids-hidden">
+    <section id="signin">
       <h2>Đăng nhập chủ website</h2>
       <p class="kids-muted">Đăng nhập ngay tại trang này bằng tài khoản chủ website.</p>
       <form id="login-form" class="kids-login">
@@ -84,19 +89,22 @@
     <div id="status" class="kids-status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</div>
     <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
   </section>
+  </div>
 </main>
 <dialog class="search-dialog" id="search-dialog" aria-label="Tìm kiếm bách khoa"><div class="dialog-head"><span class="eyebrow">TÌM TRONG BÁCH KHOA</span><button data-close aria-label="Đóng tìm kiếm">×</button></div><label for="search-input">Nhân vật, thần thông, địa danh…</label><input id="search-input" type="search" placeholder="Tìm Tần Mục, Bá thể, Linh Thai…" autocomplete="off"><p class="search-hint">Hỗ trợ tên tiếng Việt không dấu và tên gọi khác. Ctrl / ⌘ + K để tìm nhanh.</p><div class="search-results" id="search-results" aria-live="polite"></div></dialog>
 <script>
+(()=>{
 const statusEl=document.querySelector('#status'),form=document.querySelector('#controls'),signin=document.querySelector('#signin'),login=document.querySelector('#login-form'),loginButton=document.querySelector('#login-submit');let captchaToken='',captchaWidget;
 const say=s=>statusEl.textContent=s;
 async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||('Lỗi '+r.status));return d}
 function initCaptcha(){fetch('/config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Không tải được cấu hình xác minh.');return r.json()}).then(config=>{if(!config.turnstileSiteKey)throw Error('Chủ website chưa cấu hình Turnstile.');window.kidsTurnstileReady=()=>{captchaWidget=window.turnstile.render('#kids-turnstile',{sitekey:config.turnstileSiteKey,action:'admin_login',theme:'dark',size:matchMedia('(max-width:420px)').matches?'compact':'normal',callback:value=>{captchaToken=value;loginButton.disabled=false;say('Đã xác minh. Nhập tài khoản và mật khẩu rồi đăng nhập.')},'expired-callback':()=>{captchaToken='';loginButton.disabled=true;say('Xác minh đã hết hạn. Hãy xác minh lại.')},'error-callback':()=>{captchaToken='';loginButton.disabled=true;say('Không tải được xác minh chống spam.')}})};const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtkKidsTurnstileReady&render=explicit';script.async=true;script.defer=true;script.onerror=()=>say('Không tải được xác minh chống spam.');window.mtkKidsTurnstileReady=()=>{window.kidsTurnstileReady()};document.head.append(script)}).catch(e=>say(e.message))}
 async function showControls(){const c=await api('/api/admin/kids-config');document.querySelector('#mode').value=c.mode;document.querySelector('#minutes').value=c.minutes;document.querySelector('#grade').value=c.pendingGrade||c.grade;document.querySelector('#apply-grade').value=c.pendingGrade?'next':'now';document.querySelector('#question-count').value=c.questionCount||10;signin.classList.add('kids-hidden');form.classList.remove('kids-hidden');say('Đã đăng nhập. Cấu hình hiện tại: '+(c.mode==='strict'?'đang khóa':c.mode==='off'?'đã tắt':'chu kỳ '+c.minutes+' phút')+' · '+(c.grade==='middle'?'THCS':'Tiểu học')+' · '+(c.questionCount||10)+' câu đúng'+(c.forceLock?' · khóa ngay đang bật':''))}
-async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.');initCaptcha()}catch(e){say(e.message)}}
+async function load(){try{const session=await api('/api/admin/owner-session');if(session.authenticated){await showControls();return}signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say('Đăng nhập ngay tại đây để quản lý Chromecast.');initCaptcha()}catch(e){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden');say(e.message==='Failed to fetch'?'Dịch vụ chưa được kết nối. Kiểm tra Internet rồi thử lại.':e.message);initCaptcha()}}
 login.addEventListener('submit',async e=>{e.preventDefault();if(!captchaToken){say('Hãy hoàn tất xác minh trước khi đăng nhập.');return}loginButton.disabled=true;say('Đang đăng nhập…');try{await api('/api/admin/auth-token',{username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:captchaToken});login.reset();captchaToken='';await showControls()}catch(e){say(e.message);captchaToken='';if(window.turnstile&&captchaWidget!==undefined)window.turnstile.reset(captchaWidget);loginButton.disabled=true}});
 document.querySelector('#password-toggle').addEventListener('click',e=>{const input=document.querySelector('#password'),show=input.type==='password';input.type=show?'text':'password';e.currentTarget.setAttribute('aria-pressed',String(show));e.currentTarget.setAttribute('aria-label',show?'Ẩn mật khẩu vừa nhập':'Hiện mật khẩu vừa nhập')});
 async function save(extra={}){const buttons=[document.querySelector('#save'),document.querySelector('#lock-now'),document.querySelector('#unlock-now')];buttons.forEach(b=>b.disabled=true);say('Đang gửi cấu hình lên website…');try{const body={mode:document.querySelector('#mode').value,minutes:Number(document.querySelector('#minutes').value),grade:document.querySelector('#grade').value,questionCount:Number(document.querySelector('#question-count').value),applyGrade:document.querySelector('#apply-grade').value,forceLock:false,...extra};const pass=document.querySelector('#password').value;if(pass)body.password=pass;const result=await api('/api/admin/kids-config',body);const savedMessage=pass?'Đã lưu mật khẩu mới. Giá trị vẫn được giữ trong ô để bạn xem; tải lại trang sẽ ẩn nó.':'Đã lưu cấu hình.';say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':extra.mode==='timed'?'Đã gửi lệnh mở khóa; chu kỳ xem được đặt lại.':savedMessage);if(result.config){say(extra.forceLock?'Đã gửi lệnh khóa. Chromecast sẽ nhận trong khoảng 10 giây.':'Đã lưu. TV sẽ đồng bộ cấu hình trong khoảng 10 giây.'+(pass?' Mật khẩu mới vẫn được giữ trong ô.':''))}}catch(e){say(e.message);if(e.message.includes('đăng nhập')){signin.classList.remove('kids-hidden');form.classList.add('kids-hidden')}}finally{buttons.forEach(b=>b.disabled=false)}}
 form.addEventListener('submit',e=>{e.preventDefault();save()});document.querySelector('#lock-now').addEventListener('click',()=>save({forceLock:true}));document.querySelector('#unlock-now').addEventListener('click',()=>save({forceLock:false,mode:'timed'}));load();
+})();
 </script>
 </body>
 </html>
