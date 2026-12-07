@@ -8,3 +8,9 @@
 
 ## Sao lưu
 - Sao lưu trước khi sửa vào `D:\My Website\MUCTHANKY\Backup`, đánh số tăng dần và chỉ giữ 5 bản gần nhất.
+
+## Giao diện danh sách
+- Mọi danh sách khi xây dựng hoặc chỉnh sửa đều phải có ô tìm kiếm và phân trang, theo mẫu các danh sách trên Mục Thần Ký hiện tại (phim, truyện, bình luận, quản trị).
+- Đồng bộ cụm điều khiển: tìm kiếm, sắp xếp tăng/giảm, bộ lọc phân loại khi có danh mục, lựa chọn số mục mỗi trang, thông báo số mục đang hiển thị/tổng số mục và trang hiện tại/tổng số trang.
+- Tìm kiếm, lọc và sắp xếp áp dụng trên toàn bộ dữ liệu; khi đổi tìm kiếm, bộ lọc hoặc số mục mỗi trang thì trở về trang đầu. Phân trang theo kết quả sau lọc.
+- Giữ thiết kế, cỡ chữ và hành vi nhất quán giữa máy tính, điện thoại, giao diện sáng và tối; chỉ đổi màu phù hợp với từng giao diện.
