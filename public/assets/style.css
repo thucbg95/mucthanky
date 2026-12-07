@@ -2642,11 +2642,9 @@ body .top-label{display:none!important}
 body .theme-toggle::after,body .nav>[data-search]::after{display:none!important}
 @media(prefers-reduced-motion:reduce){.site-tooltip{transition:none;transform:none}}
 
-/* Keep the activation and Kids dashboards as wide as the shared site content area. */
-.activation-page{width:calc(100% - var(--site-content-gutter) - var(--site-content-gutter));max-width:none;margin-inline:auto}
+/* Keep the activation and Kids dashboards on the shared .wrap content width. */
 .activation-page .activation-form{width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr)) max-content}
 .activation-page .activation-login{max-width:none}
-.kids-main{max-width:none;width:100%}
 .kids-controls,.kids-login,.kids-device-panel{width:100%;max-width:none}
 .kids-device-search{max-width:none}
 @media(max-width:760px){.activation-page .activation-form{grid-template-columns:repeat(2,minmax(0,1fr))}.activation-page .activation-login{grid-template-columns:repeat(2,minmax(0,1fr))}}
