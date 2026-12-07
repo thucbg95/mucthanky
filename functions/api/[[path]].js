@@ -112,7 +112,7 @@ async function handle(context){const {request,env}=context;const url=new URL(req
  }
  if(route==='activation/device'||route==='admin/activation')return activationRoute({request,env,route,json,ownerSession,rate,b64url});
  if(!env.DB)return json({error:'Cộng đồng chưa được cấu hình.'},503);
- await ensureSupporterAccounts(env.DB);if(['GET','POST'].includes(request.method)&&route==='kids/device-config'&&request.method==='GET'){await ensureKids(env.DB);return json(kidsDeviceConfig(env.DB,url.searchParams.get('deviceId')))}
+ await ensureSupporterAccounts(env.DB);if(request.method==='GET'&&route==='kids/device-config'){await ensureKids(env.DB);return json(await kidsDeviceConfig(env.DB,url.searchParams.get('deviceId')))}
  if(request.method==='POST'&&route==='kids/verify'){
   await ensureKids(env.DB);
   if(!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'Yêu cầu JSON.'},415);
