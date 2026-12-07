@@ -37,6 +37,7 @@
 .kids-status{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--panel) 92%,var(--gold) 8%);color:var(--text);line-height:1.55}
 .kids-status[data-state="success"]{border-left-color:var(--green);background:color-mix(in srgb,var(--panel) 90%,var(--green) 10%)}
 .kids-status[data-state="error"]{border-left-color:#c65353;background:color-mix(in srgb,var(--panel) 90%,#c65353 10%)}
+#action-status{grid-column:1/-1;margin-top:0;min-height:44px}
 .kids-login{grid-template-columns:repeat(2,minmax(0,1fr));max-width:34rem;margin-block:12px 26px}
 .kids-login button{justify-self:start}
 .kids-device-panel{max-width:46rem;margin:18px 0 22px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -105,6 +106,7 @@
       <p class="kids-note kids-full">Mỗi Chromecast có thiết lập riêng. Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm; nhập mật khẩu mới để đổi.</p>
       <p class="kids-muted kids-full">Thiết lập áp dụng cho thiết bị đang chọn. Khi bé nhập đúng mật khẩu trên TV, khóa học được bỏ qua đến khi bạn thay đổi thiết lập. TV cần Internet để đồng bộ.</p>
       <div class="kids-actions kids-full"><button class="btn" id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
+      <div id="action-status" class="kids-status kids-full" role="status" aria-live="polite">Chọn thiết bị rồi lưu hoặc gửi lệnh.</div>
     </form>
     <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
   </section>
@@ -114,8 +116,8 @@
 <dialog class="search-dialog" id="search-dialog" aria-label="Tìm kiếm bách khoa"><div class="dialog-head"><span class="eyebrow">TÌM TRONG BÁCH KHOA</span><button data-close aria-label="Đóng tìm kiếm">×</button></div><label for="search-input">Nhân vật, thần thông, địa danh…</label><input id="search-input" type="search" placeholder="Tìm Tần Mục, Bá thể, Linh Thai…" autocomplete="off"><p class="search-hint">Hỗ trợ tên tiếng Việt không dấu và tên gọi khác. Ctrl / ⌘ + K để tìm nhanh.</p><div class="search-results" id="search-results" aria-live="polite"></div></dialog>
 <script>
 (()=>{
- const statusEl=document.querySelector('#status'),form=document.querySelector('#controls'),signin=document.querySelector('#signin'),login=document.querySelector('#login-form'),loginButton=document.querySelector('#login-submit'),devicePanel=document.querySelector('#device-panel'),deviceList=document.querySelector('#device-list');let captchaToken='',captchaWidget='',selectedDeviceId='',devicePage=0,deviceTotal=0,deviceInitialized=false,searchTimer;
- const deviceLimit=5,say=(s,state='info')=>{statusEl.textContent=s;statusEl.dataset.state=state};
+  const statusEl=document.querySelector('#status'),actionStatus=document.querySelector('#action-status'),form=document.querySelector('#controls'),signin=document.querySelector('#signin'),login=document.querySelector('#login-form'),loginButton=document.querySelector('#login-submit'),devicePanel=document.querySelector('#device-panel'),deviceList=document.querySelector('#device-list');let captchaToken='',captchaWidget='',selectedDeviceId='',devicePage=0,deviceTotal=0,deviceInitialized=false,searchTimer;
+  const deviceLimit=5,say=(s,state='info')=>{statusEl.textContent=s;statusEl.dataset.state=state;actionStatus.textContent=s;actionStatus.dataset.state=state};
  async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store'});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||('Lỗi '+r.status));return d}
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function initCaptcha(){fetch('/config.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Không tải được cấu hình xác minh.');return r.json()}).then(config=>{if(!config.turnstileSiteKey)throw Error('Chủ website chưa cấu hình Turnstile.');window.kidsTurnstileReady=()=>{captchaWidget=window.turnstile.render('#kids-turnstile',{sitekey:config.turnstileSiteKey,action:'admin_login',theme:'dark',size:matchMedia('(max-width:420px)').matches?'compact':'normal',callback:value=>{captchaToken=value;loginButton.disabled=false;say('Đã xác minh. Nhập tài khoản và mật khẩu rồi đăng nhập.')},'expired-callback':()=>{captchaToken='';loginButton.disabled=true;say('Xác minh đã hết hạn. Hãy xác minh lại.')},'error-callback':()=>{captchaToken='';loginButton.disabled=true;say('Không tải được xác minh chống spam.')}})};const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtkKidsTurnstileReady&render=explicit';script.async=true;script.defer=true;script.onerror=()=>say('Không tải được xác minh chống spam.');window.mtkKidsTurnstileReady=()=>window.kidsTurnstileReady();document.head.append(script)}).catch(e=>say(e.message))}
