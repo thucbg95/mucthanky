@@ -120,6 +120,15 @@
           "Các phần có nhãn tiết lộ nội dung có thể mở riêng. Tên chương và nguồn dưới bài giúp đối chiếu; nguồn mang nhãn bách khoa cộng đồng là tài liệu tổng hợp, không phải thông báo của tác giả hay đơn vị sản xuất."
         ],
         "spoiler": false
+      },
+      {
+        "id": "cha-me-ruot",
+        "title": "Cha mẹ ruột và dấu vết trên thần thuyền",
+        "paragraphs": [
+          "Theo nguyên tác, cha ruột của Tần Mục là Tần Hán Trân, mẹ là Trân Vương Phi. Gia phả Tần thị, ngọc bội và bảo thuyền ở Minh Cốc nối quá trình tìm thân thế với Vô Ưu Hương.",
+          "Việc Tần Mục gặp người cha bị mộc hóa liên quan tới Thổ Bá chi ước. Quan hệ giữa Tần Mục và Tần Phượng Thanh còn được giải thích ở tuyến U Đô về sau; cần phân biệt bí mật đó với cái tên cậu biết ở thời điểm khám phá thuyền."
+        ],
+        "spoiler": true
       }
     ],
     "related": [
@@ -127,7 +136,10 @@
       "tu-ba-ba",
       "thon-truong",
       "ba-the-tam-dan-cong",
-      "linh-thai"
+      "linh-thai",
+      "tan-han-tran",
+      "tran-vuong-phi",
+      "than-thuyen-vo-uu-huong"
     ],
     "url": "/bach-khoa/tan-muc/",
     "realName": "Tần Phượng Thanh (秦凤青)",
@@ -5461,46 +5473,76 @@
     "slug": "tran-vuong-phi",
     "title": "Trân Vương Phi",
     "category": "nhan-vat",
-    "summary": "Mẹ của Tần Phượng Thanh, nhân vật trung tâm trong bí mật về thân phận anh em Tần Mục.",
+    "summary": "Mẹ ruột của Tần Mục và Tần Phượng Thanh, vợ Tần Hán Trân; tình mẫu tử của bà gắn với biến cố U Đô và cuộc chia lìa gia đình.",
     "aliases": [
       "珍王妃",
-      "Trân phi"
+      "Zhen Wangfei",
+      "Mẹ Tần Mục"
     ],
     "realName": "",
     "facts": [
       {
-        "label": "Quan hệ gia đình",
-        "value": "Mẹ của Tần Phượng Thanh"
+        "label": "Thân phận",
+        "value": "Vợ Tần Hán Trân"
       },
       {
-        "label": "Tuyến truyện",
-        "value": "Nguồn gốc U Đô Thần Tử"
+        "label": "Con",
+        "value": "Tần Mục; Tần Phượng Thanh"
+      },
+      {
+        "label": "Liên hệ",
+        "value": "Vô Ưu Hương, U Đô"
       }
     ],
-    "body": [],
+    "body": [
+      "Mẹ ruột của Tần Mục và Tần Phượng Thanh, vợ Tần Hán Trân; tình mẫu tử của bà gắn với biến cố U Đô và cuộc chia lìa gia đình."
+    ],
     "sections": [
       {
-        "id": "chan-dung",
-        "title": "Chân dung",
+        "id": "gia-dinh",
+        "title": "Gia đình và danh xưng",
         "paragraphs": [
-          "Trân Vương Phi gắn với thân thế của Tần Phượng Thanh và bí mật về U Đô Thần Tử. Nhân vật chủ yếu được nhắc trong các hồi tưởng và tiết lộ về nguồn gốc."
+          "Nguyên tác gọi bà bằng danh xưng Trân Vương Phi (珍王妃). Không có cơ sở trong các chương đối chiếu để tự đặt thêm tên thật cho bà.",
+          "Bà là vợ Tần Hán Trân và mẹ của Tần Mục, đồng thời là mẹ của Tần Phượng Thanh. Bí mật về hồn phách và thân phận của hai người con được giải thích ở tuyến U Đô về sau."
         ],
-        "spoiler": false
+        "spoiler": true
       },
       {
-        "id": "gia-dinh",
-        "title": "Mối liên hệ với Tần Phượng Thanh",
+        "id": "chia-lia",
+        "title": "Từ cuộc truy đuổi đến U Đô",
         "paragraphs": [
-          "Tình cảm của Tần Phượng Thanh dành cho mẹ là một trong những điểm hiếm hoi làm dịu bản năng ma tính của nhân vật. Tuyến này giúp giải thích vì sao cậu phân biệt thế giới theo những tiêu chuẩn rất đơn giản nhưng tuyệt đối."
+          "Khi gia đình rời Vô Ưu Hương và bị truy đuổi, Tần Hán Trân đưa người vợ đang mang thai tới U Đô. Việc sinh con tại đây trở thành một mắt xích quan trọng của thân thế Tần Mục.",
+          "Ngọc bội và chiếc giỏ nối giai đoạn này với phần mở đầu truyện. Người phụ nữ đưa giỏ em bé tới bờ sông là Mộc Bình, không phải cứ thấy người bế giỏ ở đầu truyện thì có thể đồng nhất với mẹ ruột Tần Mục."
         ],
-        "spoiler": false
+        "spoiler": true
+      },
+      {
+        "id": "mau-tu",
+        "title": "Tình mẫu tử và cuộc gặp lại",
+        "paragraphs": [
+          "Ở chương 759, Trân Vương Phi gặp lại con và nhận ra hình hài đứa trẻ mình từng trao ngọc bội trước khi đưa ra khỏi U Đô. Cách bà gọi Phượng Thanh và phản ứng của Tần Mục cho thấy bí mật gia đình không chỉ là chuyện đổi tên.",
+          "Chương 893, bà gọi Tần Mục về cùng gia đình. Dù cậu nhấn mạnh mình là đứa trẻ được bà bà nhặt nuôi và chọn ở lại nhân gian, bà vẫn nhận cậu là máu thịt của mình."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "vo-uu-huong",
+        "title": "Trở về Vô Ưu Hương",
+        "paragraphs": [
+          "Sau khi được Thổ Bá thả, bà cùng Tần Hán Trân trở lại Vô Ưu Hương. Khi Tần Mục đến Bình Dục Thiên ở chương 990, hai người đã chờ sẵn để đón cậu.",
+          "Các diễn biến này thuộc nguyên tác về sau, không nên gán tất cả cho mức độ thông tin mà hoạt hình đã công bố ở tập 112."
+        ],
+        "spoiler": true
       }
     ],
     "related": [
-      "tan-phuong-thanh",
-      "tho-ba"
+      "tan-muc",
+      "tan-han-tran",
+      "u-do",
+      "tho-ba",
+      "vo-uu-huong"
     ],
-    "spoiler": false,
+    "spoiler": true,
     "sources": [
       {
         "title": "Thư Viện Anime — tổng hợp Mục Thần Ký và các trang hồ sơ nhân vật",
@@ -5517,8 +5559,25 @@
       {
         "title": "Thư Viện Anime — hồ sơ Trân Vương Phi",
         "url": "https://thuvienanime.net/muc-than-ky/"
+      },
+      {
+        "title": "Nguyên tác, chương 759 — Nghĩa vị trí",
+        "url": "https://mucthanky.com/truyen/chuong-759/"
+      },
+      {
+        "title": "Nguyên tác, chương 893 — Lạc hậu không phải nguyên tội, nhỏ yếu mới là",
+        "url": "https://mucthanky.com/truyen/chuong-893/"
+      },
+      {
+        "title": "Nguyên tác, chương 990 — Lão Tần gia",
+        "url": "https://mucthanky.com/truyen/chuong-990/"
+      },
+      {
+        "title": "Nguyên tác, chương 1787 — Tên của ngươi",
+        "url": "https://mucthanky.com/truyen/chuong-1787/"
       }
-    ]
+    ],
+    "url": "/bach-khoa/tran-vuong-phi/"
   },
   {
     "slug": "tinh-han",
@@ -7674,5 +7733,178 @@
       "dai-khu",
       "tan-muc"
     ]
+  },
+  {
+    "slug": "tan-han-tran",
+    "title": "Tần Hán Trân",
+    "category": "nhan-vat",
+    "summary": "Cha ruột của Tần Mục, hậu duệ Tần thị Khai Hoàng từ Vô Ưu Hương; người bị mộc hóa trong thần thuyền ở Minh Cốc.",
+    "aliases": [
+      "秦汉珍",
+      "Qin Hanzhen",
+      "Người trong cây"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Gia đình",
+        "value": "Chồng Trân Vương Phi; cha Tần Mục và Tần Phượng Thanh"
+      },
+      {
+        "label": "Xuất thân",
+        "value": "Tần thị Khai Hoàng, Vô Ưu Hương"
+      },
+      {
+        "label": "Dấu tích",
+        "value": "Thần thuyền; gia phả; Vô Ưu Kiếm"
+      }
+    ],
+    "body": [
+      "Cha ruột của Tần Mục, hậu duệ Tần thị Khai Hoàng từ Vô Ưu Hương; người bị mộc hóa trong thần thuyền ở Minh Cốc."
+    ],
+    "sections": [
+      {
+        "id": "than-the",
+        "title": "Thân thế và quan hệ huyết thống",
+        "paragraphs": [
+          "Tần Hán Trân thuộc dòng dõi Khai Hoàng Tần Nghiệp. Gia phả tìm thấy trên bảo thuyền ghi tên Hán Trân và con là Phượng Thanh; đây là đầu mối khiến Tần Mục nhận ra người bị kẹt trong cây là cha mình.",
+          "Trân Vương Phi là vợ ông. Thân thế của Tần Mục và Tần Phượng Thanh còn liên quan đến biến cố sinh nở tại U Đô; không nên hiểu hai tên ấy đơn giản chỉ là hai cách gọi hoàn toàn tương đương suốt toàn bộ truyện."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "than-thuyen",
+        "title": "Biến cố trên thần thuyền và trạng thái mộc hóa",
+        "paragraphs": [
+          "Sau khi rời Vô Ưu Hương, gia đình gặp truy đuổi. Thần thuyền rơi xuống Minh Cốc; Tần Hán Trân dùng trạng thái mộc hóa để chống đỡ tình thế và duy trì bản thân, trở thành người hòa vào cổ thụ mà Tần Mục gặp sâu trong thuyền.",
+          "Ông bị ràng buộc bởi giao ước với Trấn Tinh Quân: gặp được con sẽ phải đi U Đô và tiết lộ vị trí Vô Ưu Hương. Vì vậy ông không thể đoàn tụ bằng một cuộc nhìn nhận cha con bình thường."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "kiem-hoa",
+        "title": "Vô Ưu Kiếm, hội họa và truyền công",
+        "paragraphs": [
+          "Trong cuộc đối đầu ở chương 313, Tần Hán Trân mượn Vô Ưu Kiếm đánh lui Trấn Tinh Quân, dù cơ thể chưa hồi phục. Cảnh này cho thấy kiếm đạo của ông vượt xa dáng vẻ bất động trong cây.",
+          "Ông còn để lại hình tượng có sinh mệnh trong tranh. Chương 314 phân biệt rõ đó là người do ông vẽ ra, không phải bản thể; hình tượng này dùng động tác và hình vẽ để truyền phương pháp tu luyện cho Tần Mục."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "ve-sau",
+        "title": "Đoàn tụ và lựa chọn của Tần Mục về sau",
+        "paragraphs": [
+          "Chương 893 cho thấy Tần Hán Trân và Trân Vương Phi được Thổ Bá thả, lên bảo thuyền trở về Vô Ưu Hương. Tần Mục trao lại Vô Ưu Kiếm nhưng quyết định ở lại nhân gian.",
+          "Khi Tần Mục tới Vô Ưu Hương, cha mẹ chờ cậu tại lối vào Bình Dục Thiên. Sự đoàn tụ tiếp tục đặt ra câu hỏi về huyết thống, dưỡng dục và con đường Tần Mục tự lựa chọn."
+        ],
+        "spoiler": true
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 312 — Trấn Tinh quân",
+        "url": "https://mucthanky.com/truyen/chuong-312/"
+      },
+      {
+        "title": "Nguyên tác, chương 313 — Cha cùng con",
+        "url": "https://mucthanky.com/truyen/chuong-313/"
+      },
+      {
+        "title": "Nguyên tác, chương 314 — Công pháp gia truyền",
+        "url": "https://mucthanky.com/truyen/chuong-314/"
+      },
+      {
+        "title": "Nguyên tác, chương 893 — Lạc hậu không phải nguyên tội, nhỏ yếu mới là",
+        "url": "https://mucthanky.com/truyen/chuong-893/"
+      },
+      {
+        "title": "Nguyên tác, chương 990 — Lão Tần gia",
+        "url": "https://mucthanky.com/truyen/chuong-990/"
+      }
+    ],
+    "related": [
+      "tan-muc",
+      "tran-vuong-phi",
+      "than-thuyen-vo-uu-huong",
+      "tran-tinh-quan",
+      "vo-uu-huong",
+      "khai-hoang-tan-nghiep"
+    ],
+    "url": "/bach-khoa/tan-han-tran/"
+  },
+  {
+    "slug": "tran-tinh-quan",
+    "title": "Trấn Tinh Quân",
+    "category": "nhan-vat",
+    "summary": "Sinh linh U Đô mang hình thái nửa người nửa rắn, dùng Thổ Bá chi ước để buộc Tần Hán Trân khai ra vị trí Vô Ưu Hương.",
+    "aliases": [
+      "镇星君",
+      "Zhen Xing Jun"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Xuất hiện",
+        "value": "Nguyên tác chương 312–313"
+      },
+      {
+        "label": "Hình thái",
+        "value": "Nửa người nửa rắn; phát âm qua màng thịt sau cổ"
+      },
+      {
+        "label": "Mục tiêu",
+        "value": "Buộc Tần Hán Trân thực hiện giao ước"
+      }
+    ],
+    "body": [
+      "Sinh linh U Đô mang hình thái nửa người nửa rắn, dùng Thổ Bá chi ước để buộc Tần Hán Trân khai ra vị trí Vô Ưu Hương."
+    ],
+    "sections": [
+      {
+        "id": "ngoai-hinh",
+        "title": "Hình thái và cách nhận diện",
+        "paragraphs": [
+          "Chương 312 miêu tả một sinh linh có phần dưới dạng rắn không vảy, phần trên như một phụ nữ; tiếng nói lại vang lên qua màng thịt sau cổ. Màng này có gai xương và hoa văn giống mắt.",
+          "Tần Mục so sánh nó với hình thái Trấn Tinh Quân mình từng tu luyện, nhưng nhận ra sinh linh trước mặt có dáng vẻ nguyên thủy, dường như bẩm sinh chứ không phải do luyện công biến hóa."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "giao-uoc",
+        "title": "Giao ước với người trong cây",
+        "paragraphs": [
+          "Trấn Tinh Quân muốn ép Tần Hán Trân nhận ra con để kích hoạt Thổ Bá chi ước. Đích đến của mưu tính là vị trí Vô Ưu Hương, không chỉ tính mạng một người đi lạc vào thuyền.",
+          "Nó áp chế trạng thái mộc hóa của Tần Hán Trân nhằm giúp ông nhìn thấy con; ông vẫn cố nhắm mắt để không làm lộ nơi trú ẩn của người thân."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "doi-dau",
+        "title": "Cuộc đối đầu và điều không được nhầm",
+        "paragraphs": [
+          "Tần Hán Trân vận dụng Vô Ưu Kiếm đánh lui Trấn Tinh Quân trong chương 313. Sinh linh này rời thuyền sau khi bị thương và đe dọa sẽ quay lại tìm hai cha con.",
+          "Nguyên tác nói rõ Trấn Tinh Quân không phải chủ nhân cặp mắt cách nhau 264 trượng theo dõi Tần Mục trước đó. Cũng cần phân biệt cá thể này với hình thái thần hóa cùng tên của Tần Mục."
+        ],
+        "spoiler": true
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 312 — Trấn Tinh quân",
+        "url": "https://mucthanky.com/truyen/chuong-312/"
+      },
+      {
+        "title": "Nguyên tác, chương 313 — Cha cùng con",
+        "url": "https://mucthanky.com/truyen/chuong-313/"
+      }
+    ],
+    "related": [
+      "tan-han-tran",
+      "tan-muc",
+      "quai-vat-trong-than-thuyen",
+      "tho-ba-chi-uoc",
+      "u-do"
+    ],
+    "url": "/bach-khoa/tran-tinh-quan/"
   }
 ]

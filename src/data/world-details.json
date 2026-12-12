@@ -1127,5 +1127,267 @@
       "dien-khang-quoc-su",
       "dien-khang"
     ]
+  },
+  {
+    "slug": "than-thuyen-vo-uu-huong",
+    "title": "Thần thuyền Vô Ưu Hương",
+    "category": "phuong-tien",
+    "summary": "Bảo thuyền rơi ở Minh Cốc, nối dấu vết gia đình Tần Mục với Vô Ưu Hương, phong ấn U Đô và một cái bẫy kéo dài mười sáu năm.",
+    "aliases": [
+      "Thần thuyền",
+      "Bảo thuyền Minh Cốc",
+      "Thiên ngoại phi thuyền",
+      "神船",
+      "宝船"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Địa điểm",
+        "value": "Minh Cốc, Đại Khư"
+      },
+      {
+        "label": "Nguồn gốc",
+        "value": "Tần thị Khai Hoàng, Vô Ưu Hương"
+      },
+      {
+        "label": "Mốc phim",
+        "value": "Tập 111 · Thần thuyền; tập 112 · Cạm bẫy"
+      }
+    ],
+    "body": [
+      "Bảo thuyền rơi ở Minh Cốc, nối dấu vết gia đình Tần Mục với Vô Ưu Hương, phong ấn U Đô và một cái bẫy kéo dài mười sáu năm."
+    ],
+    "sections": [
+      {
+        "id": "nguon-goc",
+        "title": "Nguồn gốc và vụ rơi thuyền",
+        "paragraphs": [
+          "Bảo thuyền từ bên ngoài rơi xuống Minh Cốc mười sáu năm trước thời điểm Tần Mục khám phá. Một phần thân thuyền xuyên vào cánh cửa có phong ấn ngăn U Đô, khiến khu vực này trở nên đặc biệt nguy hiểm.",
+          "Bạch Bức Thần tộc trấn giữ ranh giới tại đây. Vụ rơi làm phong ấn bị tổn hại và tạo đường cho sinh linh U Đô tìm cách vượt qua."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "khong-gian",
+        "title": "Không gian trong thuyền và hợp triệt chi pháp",
+        "paragraphs": [
+          "Khoang phòng và hành lang không tuân theo hình dung về một con tàu thông thường. Cấu trúc không gian khiến người đi cùng lạc nhau, phải dùng thuật toán và suy tính để tìm đường.",
+          "Ban Công Thố có thể phân tích lớp không gian bên ngoài nhưng vẫn bỏ sót tầng bí mật. Tần Mục lần theo người trong tranh và các manh mối để tiến sâu hơn, thay vì coi việc tìm thấy cầu tàu là đã hiểu hết con thuyền."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "dau-vet",
+        "title": "Gia phả, hình ảnh quá khứ và người trong tranh",
+        "paragraphs": [
+          "Trong thư phòng có gia phả Khai Hoàng Tần thị, liên hệ tên Hán Trân và Phượng Thanh. Các cảnh tượng lưu lại cùng người trong tranh hé mở biến cố của gia đình Tần Mục.",
+          "Người trong tranh có thể chỉ dẫn và truyền công bằng hình vẽ. Chương 314 giải thích hình tượng Tần Hán Trân trong tranh là tạo vật do ông vẽ, cần phân biệt với người cha bị mộc hóa."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "cam-bay",
+        "title": "Cái bẫy đợi khách từ Vô Ưu Hương",
+        "paragraphs": [
+          "Tần Mục phát hiện một sinh vật khổng lồ đang theo dõi; sự tồn tại ấy khiến bản đồ và lối đi có vẻ thuận lợi trở thành dấu hiệu đáng nghi. Kẻ phục kích chờ người từ Vô Ưu Hương, đặc biệt manh mối về người họ Tần.",
+          "Tần Mục cố che giấu thân phận, còn việc Ban Công Thố gọi cậu là Tần giáo chủ có nguy cơ làm lộ bí mật. Hai đối thủ phải vừa đấu trí với nhau vừa đối phó hiểm họa trên thuyền."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "phan-biet",
+        "title": "Phân biệt với những con thuyền khác",
+        "paragraphs": [
+          "Đây là bảo thuyền ở Minh Cốc gắn với Tần Hán Trân, không phải Thuyền Mặt Trời của Thái Dương Thủ hay Thuyền Mặt Trăng mà Tần Mục từng vận hành.",
+          "Hồ sơ dựa trên các chương 303–314 của nguyên tác. Hoạt hình tập 111–112 sử dụng nhịp kể riêng; số tập phim không tương ứng trực tiếp với số chương truyện."
+        ],
+        "spoiler": true
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 303 — Bá thể cự nhân",
+        "url": "https://mucthanky.com/truyen/chuong-303/"
+      },
+      {
+        "title": "Nguyên tác, chương 305 — Thần rắn",
+        "url": "https://mucthanky.com/truyen/chuong-305/"
+      },
+      {
+        "title": "Nguyên tác, chương 306 — Bẫy rập",
+        "url": "https://mucthanky.com/truyen/chuong-306/"
+      },
+      {
+        "title": "Nguyên tác, chương 310 — Thần bí hành lang",
+        "url": "https://mucthanky.com/truyen/chuong-310/"
+      },
+      {
+        "title": "Nguyên tác, chương 314 — Công pháp gia truyền",
+        "url": "https://mucthanky.com/truyen/chuong-314/"
+      }
+    ],
+    "related": [
+      "tan-muc",
+      "tan-han-tran",
+      "tran-vuong-phi",
+      "quai-vat-trong-than-thuyen",
+      "tran-tinh-quan",
+      "vo-uu-huong",
+      "u-do",
+      "thuyen-mat-troi"
+    ],
+    "url": "/bach-khoa/than-thuyen-vo-uu-huong/"
+  },
+  {
+    "slug": "quai-vat-trong-than-thuyen",
+    "title": "Quái vật trong thần thuyền",
+    "category": "thuat-ngu",
+    "summary": "Thực thể khổng lồ ẩn trong bóng tối bảo thuyền Minh Cốc, theo dõi người xâm nhập và phục kích khách từ Vô Ưu Hương.",
+    "aliases": [
+      "Quái vật khoang thuyền",
+      "Sinh vật khổng lồ trên bảo thuyền",
+      "Cặp mắt cách nhau 264 trượng"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Tên riêng",
+        "value": "Chưa xác nhận trong đoạn nguyên tác đối chiếu"
+      },
+      {
+        "label": "Dấu hiệu",
+        "value": "Khoảng cách hai mắt 264 trượng"
+      },
+      {
+        "label": "Phân biệt",
+        "value": "Không phải Trấn Tinh Quân"
+      }
+    ],
+    "body": [
+      "Thực thể khổng lồ ẩn trong bóng tối bảo thuyền Minh Cốc, theo dõi người xâm nhập và phục kích khách từ Vô Ưu Hương."
+    ],
+    "sections": [
+      {
+        "id": "danh-tinh",
+        "title": "Danh tính: điều đã biết và chưa được xác nhận",
+        "paragraphs": [
+          "Quái vật được nhận diện qua ánh mắt và kích thước khổng lồ, chưa có tên riêng được xác nhận trong đoạn truyện về bảo thuyền. Hồ sơ dùng tên mô tả để người xem tìm được đúng sinh vật, không tự đặt tên hay cấp bậc.",
+          "Đây là thực thể cần phân biệt với các U Đô sinh linh nhỏ tràn qua phong ấn và với Trấn Tinh Quân xuất hiện bên người trong cây."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "suy-tinh",
+        "title": "Tần Mục phát hiện cặp mắt như thế nào?",
+        "paragraphs": [
+          "Ở chương 306, Tần Mục cảm nhận hướng ánh nhìn rồi đi vòng để tính toán vị trí nguồn quan sát. Kết quả cho thấy hai mắt cách nhau tới 264 trượng: một dấu hiệu về kích thước vượt xa sinh vật bình thường.",
+          "Phát hiện này khiến cậu xem lại mục đích của con thuyền và đường dẫn đến bản đồ. Thám hiểm không còn đơn giản là tìm di vật mà là thoát khỏi một nơi có kẻ chủ động chờ đợi."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "muc-tieu",
+        "title": "Mục tiêu phục kích và cuộc đấu trí",
+        "paragraphs": [
+          "Chương 307 cho biết thực thể canh ở đây chờ khách từ Vô Ưu Hương. Họ Tần và thân thế của Tần Mục trở thành thông tin cậu phải che giấu.",
+          "Ban Công Thố vô tình làm tình thế nguy hiểm hơn khi gọi đúng họ của Tần Mục. Việc Tần Mục đáp trả bằng cách gán họ Tần cho đối phương thuộc cuộc đấu trí nhằm đánh lạc hướng kẻ đang theo dõi."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "khong-dong-nhat",
+        "title": "Vì sao không gọi nó là Trấn Tinh Quân?",
+        "paragraphs": [
+          "Chương 312 phân biệt trực tiếp sinh linh nửa người nửa rắn và chủ nhân cặp mắt khổng lồ: chúng không phải cùng một kẻ. Vì vậy website tách hai hồ sơ để tránh biến suy đoán từ ngoại hình phim thành kết luận sai về nguyên tác."
+        ],
+        "spoiler": true
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 306 — Bẫy rập",
+        "url": "https://mucthanky.com/truyen/chuong-306/"
+      },
+      {
+        "title": "Nguyên tác, chương 307 — Càng là vô sỉ",
+        "url": "https://mucthanky.com/truyen/chuong-307/"
+      },
+      {
+        "title": "Nguyên tác, chương 312 — Trấn Tinh quân",
+        "url": "https://mucthanky.com/truyen/chuong-312/"
+      }
+    ],
+    "related": [
+      "than-thuyen-vo-uu-huong",
+      "tran-tinh-quan",
+      "tan-muc",
+      "vo-uu-huong",
+      "u-do"
+    ],
+    "url": "/bach-khoa/quai-vat-trong-than-thuyen/"
+  },
+  {
+    "slug": "tho-ba-chi-uoc",
+    "title": "Thổ Bá chi ước",
+    "category": "thuat-ngu",
+    "summary": "Giao ước gắn với quyền lực U Đô và Thổ Bá; trong tuyến thần thuyền, nó ràng buộc việc Tần Hán Trân gặp lại con với bí mật Vô Ưu Hương.",
+    "aliases": [
+      "土伯之约",
+      "Thổ Bá chi minh",
+      "Giao ước Thổ Bá"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Bản chất",
+        "value": "Giao ước có ràng buộc đối với linh hồn"
+      },
+      {
+        "label": "Tuyến thần thuyền",
+        "value": "Tần Hán Trân và Trấn Tinh Quân"
+      }
+    ],
+    "body": [
+      "Giao ước gắn với quyền lực U Đô và Thổ Bá; trong tuyến thần thuyền, nó ràng buộc việc Tần Hán Trân gặp lại con với bí mật Vô Ưu Hương."
+    ],
+    "sections": [
+      {
+        "id": "ban-chat",
+        "title": "Bản chất và hậu quả",
+        "paragraphs": [
+          "Thổ Bá chi ước không chỉ là lời hứa xã giao. Các bên đặt mình dưới ràng buộc liên quan tới U Đô; phá vỡ hoặc làm phát sinh điều kiện giao ước có thể dẫn đến hậu quả đối với linh hồn.",
+          "Phải đọc điều khoản của từng lần giao ước, không suy rằng mọi Thổ Bá chi ước đều có nội dung giống nhau."
+        ],
+        "spoiler": true
+      },
+      {
+        "id": "cha-con",
+        "title": "Điều khoản trong cuộc gặp cha con",
+        "paragraphs": [
+          "Trấn Tinh Quân nêu điều kiện: khi Tần Hán Trân tìm được con Phượng Thanh, ông phải theo nó đến U Đô và khai vị trí Vô Ưu Hương. Điều khoản biến khát vọng đoàn tụ thành đòn bẩy để tìm nơi ẩn náu của cả một cộng đồng.",
+          "Tần Hán Trân không dám nhìn nhận con theo cách thông thường, bởi thực hiện điều kiện có thể làm lộ Vô Ưu Hương. Chương 313 cho thấy cuộc đối đầu bằng kiếm và sự cố giữ kín đôi mắt gắn trực tiếp với ràng buộc này."
+        ],
+        "spoiler": true
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 312 — Trấn Tinh quân",
+        "url": "https://mucthanky.com/truyen/chuong-312/"
+      },
+      {
+        "title": "Nguyên tác, chương 313 — Cha cùng con",
+        "url": "https://mucthanky.com/truyen/chuong-313/"
+      }
+    ],
+    "related": [
+      "tho-ba",
+      "u-do",
+      "tan-han-tran",
+      "tran-tinh-quan",
+      "vo-uu-huong"
+    ],
+    "url": "/bach-khoa/tho-ba-chi-uoc/"
   }
 ]

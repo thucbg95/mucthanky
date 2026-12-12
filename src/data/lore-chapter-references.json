@@ -7085,16 +7085,16 @@
     ]
   },
   "tran-vuong-phi": {
-    "count": 15,
+    "count": 35,
     "terms": [
       "Trân Vương Phi",
-      "Trân phi"
+      "Mẹ Tần Mục"
     ],
     "chapters": [
       {
-        "number": 758,
-        "title": "Mẹ cùng con",
-        "url": "/truyen/chuong-758/",
+        "number": 188,
+        "title": "Làm sao có thể phân biệt ta là nam nữ",
+        "url": "/truyen/chuong-188/",
         "kind": "chuong-truyen"
       },
       {
@@ -7104,21 +7104,21 @@
         "kind": "chuong-truyen"
       },
       {
+        "number": 869,
+        "title": "Say sưa bờ sông chàng chăn trâu",
+        "url": "/truyen/chuong-869/",
+        "kind": "chuong-truyen"
+      },
+      {
         "number": 893,
         "title": "Lạc hậu không phải nguyên tội, nhỏ yếu mới là",
         "url": "/truyen/chuong-893/",
         "kind": "chuong-truyen"
       },
       {
-        "number": 906,
-        "title": "Tây Thổ Hư Sinh Hoa",
-        "url": "/truyen/chuong-906/",
-        "kind": "chuong-truyen"
-      },
-      {
-        "number": 971,
-        "title": "Thánh Anh bất đắc dĩ",
-        "url": "/truyen/chuong-971/",
+        "number": 990,
+        "title": "Lão Tần gia",
+        "url": "/truyen/chuong-990/",
         "kind": "chuong-truyen"
       },
       {
@@ -8591,6 +8591,95 @@
     ],
     "chapters": []
   },
+  "tan-han-tran": {
+    "count": 38,
+    "terms": [
+      "Tần Hán Trân",
+      "Người trong cây"
+    ],
+    "chapters": [
+      {
+        "number": 311,
+        "title": "Người trong cây",
+        "url": "/truyen/chuong-311/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 312,
+        "title": "Trấn Tinh quân",
+        "url": "/truyen/chuong-312/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 313,
+        "title": "Cha cùng con",
+        "url": "/truyen/chuong-313/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 314,
+        "title": "Công pháp gia truyền",
+        "url": "/truyen/chuong-314/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 893,
+        "title": "Lạc hậu không phải nguyên tội, nhỏ yếu mới là",
+        "url": "/truyen/chuong-893/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 1935,
+        "title": "Hỗn Độn Nữ Nhi",
+        "url": "/truyen/chuong-1935/",
+        "kind": "chuong-truyen"
+      }
+    ]
+  },
+  "tran-tinh-quan": {
+    "count": 36,
+    "terms": [
+      "Trấn Tinh Quân"
+    ],
+    "chapters": [
+      {
+        "number": 193,
+        "title": "Hiện ra nguyên hình",
+        "url": "/truyen/chuong-193/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 206,
+        "title": "Người gọi ma",
+        "url": "/truyen/chuong-206/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 312,
+        "title": "Trấn Tinh quân",
+        "url": "/truyen/chuong-312/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 313,
+        "title": "Cha cùng con",
+        "url": "/truyen/chuong-313/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 523,
+        "title": "Tha thứ",
+        "url": "/truyen/chuong-523/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 1117,
+        "title": "Thiên Đấu đạo công",
+        "url": "/truyen/chuong-1117/",
+        "kind": "chuong-truyen"
+      }
+    ]
+  },
   "thuyen-mat-troi": {
     "count": 57,
     "terms": [
@@ -8948,5 +9037,71 @@
         "kind": "chuong-truyen"
       }
     ]
+  },
+  "than-thuyen-vo-uu-huong": {
+    "count": 11,
+    "terms": [
+      "Thần thuyền Vô Ưu Hương",
+      "Thần thuyền",
+      "Bảo thuyền Minh Cốc",
+      "Thiên ngoại phi thuyền"
+    ],
+    "chapters": [
+      {
+        "number": 65,
+        "title": "Mẫu đơn phiêu hương",
+        "url": "/truyen/chuong-65/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 80,
+        "title": "Thái Dương Thủ",
+        "url": "/truyen/chuong-80/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 222,
+        "title": "Vây quét Thiên Ma Giáo Chủ",
+        "url": "/truyen/chuong-222/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 305,
+        "title": "Thần rắn",
+        "url": "/truyen/chuong-305/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 396,
+        "title": "Xe chỉ luồn kim",
+        "url": "/truyen/chuong-396/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 1836,
+        "title": "Long Hạo Vẫn Lạc",
+        "url": "/truyen/chuong-1836/",
+        "kind": "chuong-truyen"
+      }
+    ]
+  },
+  "quai-vat-trong-than-thuyen": {
+    "count": 0,
+    "terms": [
+      "Quái vật trong thần thuyền",
+      "Quái vật khoang thuyền",
+      "Sinh vật khổng lồ trên bảo thuyền",
+      "Cặp mắt cách nhau 264 trượng"
+    ],
+    "chapters": []
+  },
+  "tho-ba-chi-uoc": {
+    "count": 0,
+    "terms": [
+      "Thổ Bá chi ước",
+      "Thổ Bá chi minh",
+      "Giao ước Thổ Bá"
+    ],
+    "chapters": []
   }
 }
