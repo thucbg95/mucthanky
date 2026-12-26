@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "include": [
+    "/api/*",
+    "/active",
+    "/active/*",
+    "/kid",
+    "/kid/*",
+    "/kids",
+    "/kids/*",
+    "/tai-nguyen-xgimi",
+    "/tai-nguyen-xgimi/",
+    "/tai-nguyen-xgimi/index.html"
+  ],
+  "exclude": []
+}
