@@ -314,7 +314,7 @@
     captchaState('');
     try {
       await read('/api/admin/auth-token',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:token,scope:'active'})});
+        body:JSON.stringify({username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:token})});
       login.reset();
       await openPanel();
     } catch (error) {
@@ -326,7 +326,7 @@
   logout.addEventListener('click', async () => {
     logout.disabled = true;
     try {
-      await read('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'active'})});
+      await read('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
       location.reload();
     } catch (error) {
       status.textContent = error.message;
@@ -335,7 +335,7 @@
   });
   (async () => {
     try {
-      const session = await read('/api/admin/owner-session?scope=active');
+      const session = await read('/api/admin/owner-session');
       if (session.authenticated) await openPanel();
       else await openLogin();
     } catch (error) { status.textContent = error.message; }

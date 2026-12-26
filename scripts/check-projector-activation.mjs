@@ -22,8 +22,8 @@ const signer = keys();
 const env = {DB, ADMIN_TOKEN:'activation-test-owner-secret', RATE_LIMIT_SALT:'test-rate-salt',
   ACTIVATION_SIGNING_KEY:signer.privateKey.export({type:'pkcs8',format:'der'}).toString('base64url')};
 const expiry = Math.floor(Date.now()/1000)+600;
-const mac = createHmac('sha256',env.ADMIN_TOKEN).update('owner-active:'+expiry).digest('base64url');
-const owner = {Cookie:'mtk_owner_active='+expiry+'.'+mac, Origin:'https://example.test'};
+const mac = createHmac('sha256',env.ADMIN_TOKEN).update('owner-session:'+expiry).digest('base64url');
+const owner = {Cookie:'mtk_owner_session='+expiry+'.'+mac, Origin:'https://example.test'};
 const deviceKey = () => keys().publicKey.export({type:'spki',format:'der'}).toString('base64url');
 const data = {publicKey:deviceKey(),model:'rs-pro-2'};
 

@@ -53,24 +53,33 @@ assert.match(shortcuts.headers.get('set-cookie'),/Path=\/;/);
 assert.equal(await ownerSession(new Request(origin+'/api/admin/private-links',{headers:{Cookie:pageCookie}}),env),false);
 assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:pageCookie}}),env,
   next:()=>new Response('private')})).status,200);
-const activeCookie = 'mtk_owner_active='+expiry+'.'+createHmac('sha256',env.ADMIN_TOKEN).update('owner-active:'+expiry).digest('base64url');
-const kidsCookie = 'mtk_owner_kids='+expiry+'.'+createHmac('sha256',env.ADMIN_TOKEN).update('owner-kids:'+expiry).digest('base64url');
-async function scopedStatus(scope,session) {
-  const response = await apiRequest({request:new Request(origin+'/api/admin/owner-session?scope='+scope,{headers:{Cookie:session}}),env});
-  return (await response.json()).authenticated;
+const savedFetch=globalThis.fetch;
+try {
+  globalThis.fetch=async url=>{
+    assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    return Response.json({success:true,hostname:'example.test',action:'admin_login'});
+  };
+  const login=await apiRequest({request:new Request(origin+'/api/admin/auth-token',{method:'POST',headers:{
+    'Content-Type':'application/json',Origin:origin
+  },body:JSON.stringify({username:'test-owner',password:'test-password',turnstileToken:'fixture'})}),
+  env:{...env,ADMIN_USERNAME:'test-owner',ADMIN_PASSWORD:'test-password',TURNSTILE_SECRET:'local-fixture'}});
+  assert.equal(login.status,200);
+  const [shared,page]=login.headers.getSetCookie().map(value=>value.split(';')[0]);
+  for (const route of ['/api/admin/activation','/api/admin/kids-config','/api/admin/private-links']) {
+    assert.equal(await ownerSession(new Request(origin+route,{headers:{Cookie:shared}}),env),true);
+  }
+  assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:page}}),env,
+    next:()=>new Response('private')})).status,200);
+} finally {
+  globalThis.fetch=savedFetch;
 }
-assert.equal(await scopedStatus('active',activeCookie),true);
-assert.equal(await scopedStatus('kids',kidsCookie),true);
-assert.equal(await scopedStatus('active',kidsCookie),false);
-assert.equal(await scopedStatus('kids',activeCookie),false);
-assert.equal(await scopedStatus('active',cookie),false);
-for (const scope of ['active','kids']) {
-  const logout = await apiRequest({request:new Request(origin+'/api/admin/logout',{method:'POST',headers:{
-    Cookie:[cookie,activeCookie,kidsCookie].join('; '),'Content-Type':'application/json',Origin:origin
-  },body:JSON.stringify({scope})}),env});
-  assert.equal(logout.status,200);
-  assert.deepEqual(logout.headers.getSetCookie().map(value=>value.split('=')[0]),['mtk_owner_'+scope]);
-}
+const logout = await apiRequest({request:new Request(origin+'/api/admin/logout',{method:'POST',headers:{
+  Cookie:[cookie,pageCookie].join('; '),'Content-Type':'application/json',Origin:origin
+},body:'{}'}),env});
+assert.equal(logout.status,200);
+const cleared=logout.headers.getSetCookie();
+assert.deepEqual(cleared.map(value=>value.split('=')[0]),['mtk_owner_session','mtk_owner_active','mtk_owner_kids','mtk_owner_page']);
+assert.ok(cleared.every(value=>value.includes('Max-Age=0')));
 const keys = Object.fromEntries(['xm03m','dohko-1650','dohko-1652'].map(id=>[id,randomBytes(24).toString('base64url')]));
 assert.equal((await post('admin/xgimi-beta',{keys}))[0],401);
 assert.equal((await post('admin/xgimi-beta',{keys},true))[0],200);
