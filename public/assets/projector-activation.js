@@ -271,6 +271,8 @@
     finally { submit.disabled = false; submit.focus(); }
   });
   const login = document.getElementById('activation-login');
+  const signIn = document.getElementById('activation-signin');
+  const sessionBar = document.getElementById('activation-session');
   const loginSubmit = login.querySelector('button[type=submit]');
   let widget;
   let captcha = '';
@@ -280,13 +282,16 @@
     if (message) status.textContent = message;
   }
   async function openPanel() {
-    login.hidden = true;
+    signIn.hidden = true;
+    sessionBar.hidden = false;
     await refresh();
     panel.hidden = false;
     status.textContent = 'Chọn đúng mã trên máy chiếu của khách.';
   }
   async function openLogin() {
-    login.hidden = false;
+    signIn.hidden = false;
+    sessionBar.hidden = true;
+    panel.hidden = true;
     status.textContent = 'Đăng nhập bằng tài khoản chủ website.';
     const config = await read('/config.json');
     if (!config.turnstileSiteKey) throw new Error('Chưa cấu hình xác minh chống spam.');
@@ -319,7 +324,7 @@
       await openPanel();
     } catch (error) {
       status.textContent = error.message;
-      if (!login.hidden && widget !== undefined) window.turnstile.reset(widget);
+      if (!signIn.hidden && widget !== undefined) window.turnstile.reset(widget);
     }
   });
   const logout = document.getElementById('activation-logout');

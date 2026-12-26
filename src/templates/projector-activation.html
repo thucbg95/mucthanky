@@ -1,13 +1,4 @@
-<section class="wrap activation-page">
-  <div class="section-head"><div><h1>Kích hoạt phần mềm máy chiếu</h1><p id="activation-status" role="status">Đang kiểm tra phiên đăng nhập…</p></div></div>
-  <form id="activation-login" class="activation-form activation-login" hidden>
-    <label>Tài khoản chủ website<input name="username" autocomplete="username" required></label>
-    <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>
-    <div id="activation-turnstile"></div>
-    <button class="btn" type="submit" disabled>Đăng nhập</button>
-  </form>
   <div id="activation-panel" hidden>
-    <div class="actions"><button class="btn" id="activation-logout" type="button">Đăng xuất</button></div>
     <form id="activation-form" class="activation-form">
       <label for="activation-code">Mã yêu cầu
         <input id="activation-code" name="code" required maxlength="16" pattern="[0-9A-Fa-f]{16}" autocomplete="off" spellcheck="false">
@@ -46,7 +37,6 @@
       <nav id="activation-pagination" class="comment-pagination" aria-label="Phân trang đã duyệt" hidden></nav>
     </section>
   </div>
-</section>
 <dialog id="activation-confirm" class="admin-confirm-dialog" aria-labelledby="activation-confirm-title" aria-describedby="activation-confirm-copy">
   <form method="dialog" class="admin-confirm-card">
     <h2 id="activation-confirm-title">Xác nhận kích hoạt</h2>
@@ -91,4 +81,3 @@
     </div>
   </form>
 </dialog>
-<script src="/assets/projector-activation.js?v=__ACTIVATION_VERSION__" defer></script>

@@ -1,0 +1,21 @@
+    <section id="device-panel" class="kids-device-panel kids-hidden" aria-labelledby="device-title">
+      <h2 id="device-title">Thiết bị</h2>
+      <label class="kids-device-search" for="device-search">Tìm theo tên, loại máy hoặc mã thiết bị<input id="device-search" type="search" autocomplete="off" placeholder="Ví dụ: Chromecast phòng khách"></label>
+      <div id="device-list" class="kids-device-list" aria-live="polite"></div>
+      <div class="kids-device-pages"><span id="device-page-info" class="kids-muted" aria-live="polite"></span><button id="device-prev" class="kids-page-button" type="button">Trước</button><button id="device-next" class="kids-page-button" type="button">Tiếp</button></div>
+      <p id="selected-device" class="kids-selected"></p>
+      <p id="device-empty" class="kids-muted kids-hidden">Chưa có thiết bị đăng ký. Cài bản Khóa học vui có hỗ trợ nhiều thiết bị và mở app trên TV để thiết bị tự xuất hiện.</p>
+    </section>
+    <form id="controls" class="activation-form kids-controls kids-hidden">
+      <label for="mode">Chế độ<select id="mode"><option value="timed">Xem theo chu kỳ</option><option value="strict">Khóa đến khi phụ huynh mở</option><option value="off">Tạm tắt khóa học</option></select></label>
+      <label for="minutes">Thời gian xem mỗi lượt (phút)<input id="minutes" type="number" min="1" max="240" value="20" required></label>
+      <label for="grade">Đối tượng câu hỏi<select id="grade"><option value="primary">Tiểu học</option><option value="middle">THCS</option></select></label>
+      <label for="question-count">Số câu đúng để mở khóa<input id="question-count" type="number" min="1" max="50" value="10" required></label>
+      <label for="apply-grade">Áp dụng khối câu hỏi<select id="apply-grade"><option value="now">Ngay lập tức</option><option value="next">Từ lượt khóa tiếp theo</option></select></label>
+      <label for="password">Mật khẩu mở khóa trên TV<div class="kids-password"><input id="password" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Mật khẩu mới"><button class="kids-password-toggle" id="password-toggle" type="button" aria-label="Hiện mật khẩu vừa nhập" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+      <p class="kids-note kids-full">Mỗi Chromecast có thiết lập riêng. Mật khẩu hiện có không thể xem lại vì website chỉ lưu mã băm; nhập mật khẩu mới để đổi.</p>
+      <p class="kids-muted kids-full">Thiết lập áp dụng cho thiết bị đang chọn. Khi bé nhập đúng mật khẩu trên TV, khóa học được bỏ qua đến khi bạn thay đổi thiết lập. TV cần Internet để đồng bộ.</p>
+      <div class="kids-actions kids-full"><button class="btn" id="save" type="submit">Lưu và đồng bộ ngay</button><button id="lock-now" type="button" class="kids-danger">Khóa ngay</button><button id="unlock-now" type="button" class="kids-secondary">Mở khóa ngay</button></div>
+      <div id="action-status" class="kids-status kids-full" role="status" aria-live="polite">Chọn thiết bị rồi lưu hoặc gửi lệnh.</div>
+    </form>
+    <p class="kids-muted kids-footnote">Mật khẩu được lưu dạng băm trên website. Thiết bị cần Internet để đồng bộ thiết lập và xác thực.</p>
