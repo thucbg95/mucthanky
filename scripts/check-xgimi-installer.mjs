@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {createHmac,generateKeyPairSync,randomBytes,sign} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {xgimiInstaller} from '../functions/_lib/xgimi-installer.js';
 import {ownerSession,onRequest as apiRequest} from '../functions/api/[[path]].js';
 import {onRequest} from '../functions/_middleware.js';
 
 const db = new DatabaseSync(':memory:');
+db.exec(readFileSync(new URL('../db/schema.sql',import.meta.url),'utf8'));
 db.exec('CREATE TABLE projector_activations(fingerprint TEXT PRIMARY KEY,model TEXT,approved INTEGER,expires INTEGER,locked INTEGER,license TEXT)');
 const DB = {
   prepare(sql) {
@@ -33,12 +35,15 @@ async function post(route,body,owner=false) {
     json:(data,status,headers)=>Response.json(data,{status,headers})});
   return [response.status,await response.json()];
 }
-for (const path of ['/active/','/kids/','/kid/','/tai-nguyen-xgimi/']) {
-  const pending = await onRequest({request:new Request(origin+path),env,next:()=>new Response('private')});
-  assert.equal(pending.status,302);
-  assert.equal(pending.headers.get('location'),'/nguyen-minh-duy/');
-  assert.match(pending.headers.get('x-robots-tag'),/noindex/);
+for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/']) {
+  assert.equal((await onRequest({request:new Request(origin+path),env,next:()=>new Response('public shell')})).status,200);
 }
+const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
+assert.equal(alias.headers.get('location'),'/kids/');
+const pending = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/'),env,next:()=>new Response('private')});
+assert.equal(pending.status,302);
+assert.equal(pending.headers.get('location'),'/nguyen-minh-duy/');
+assert.match(pending.headers.get('x-robots-tag'),/noindex/);
 const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
 assert.equal(shortcuts.status,200);
 assert.equal((await shortcuts.json()).links.length,3);
@@ -46,9 +51,25 @@ const pageCookie = shortcuts.headers.get('set-cookie').split(';')[0];
 assert.match(pageCookie,/^mtk_owner_page=/);
 assert.match(shortcuts.headers.get('set-cookie'),/Path=\/;/);
 assert.equal(await ownerSession(new Request(origin+'/api/admin/private-links',{headers:{Cookie:pageCookie}}),env),false);
-for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/']) {
-  assert.equal((await onRequest({request:new Request(origin+path,{headers:{Cookie:pageCookie}}),env,
-    next:()=>new Response('private')})).status,200);
+assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:pageCookie}}),env,
+  next:()=>new Response('private')})).status,200);
+const activeCookie = 'mtk_owner_active='+expiry+'.'+createHmac('sha256',env.ADMIN_TOKEN).update('owner-active:'+expiry).digest('base64url');
+const kidsCookie = 'mtk_owner_kids='+expiry+'.'+createHmac('sha256',env.ADMIN_TOKEN).update('owner-kids:'+expiry).digest('base64url');
+async function scopedStatus(scope,session) {
+  const response = await apiRequest({request:new Request(origin+'/api/admin/owner-session?scope='+scope,{headers:{Cookie:session}}),env});
+  return (await response.json()).authenticated;
+}
+assert.equal(await scopedStatus('active',activeCookie),true);
+assert.equal(await scopedStatus('kids',kidsCookie),true);
+assert.equal(await scopedStatus('active',kidsCookie),false);
+assert.equal(await scopedStatus('kids',activeCookie),false);
+assert.equal(await scopedStatus('active',cookie),false);
+for (const scope of ['active','kids']) {
+  const logout = await apiRequest({request:new Request(origin+'/api/admin/logout',{method:'POST',headers:{
+    Cookie:[cookie,activeCookie,kidsCookie].join('; '),'Content-Type':'application/json',Origin:origin
+  },body:JSON.stringify({scope})}),env});
+  assert.equal(logout.status,200);
+  assert.deepEqual(logout.headers.getSetCookie().map(value=>value.split('=')[0]),['mtk_owner_'+scope]);
 }
 const keys = Object.fromEntries(['xm03m','dohko-1650','dohko-1652'].map(id=>[id,randomBytes(24).toString('base64url')]));
 assert.equal((await post('admin/xgimi-beta',{keys}))[0],401);

@@ -2,15 +2,11 @@
   "version": 1,
   "include": [
     "/api/*",
-    "/active",
-    "/active/*",
     "/kid",
-    "/kid/*",
-    "/kids",
-    "/kids/*",
-    "/tai-nguyen-xgimi",
-    "/tai-nguyen-xgimi/",
-    "/tai-nguyen-xgimi/index.html"
+    "/kid/",
+    "/tai-nguyen-xgimi/quan-ly",
+    "/tai-nguyen-xgimi/quan-ly/",
+    "/tai-nguyen-xgimi/quan-ly/index.html"
   ],
   "exclude": []
 }

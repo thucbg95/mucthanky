@@ -314,7 +314,7 @@
     captchaState('');
     try {
       await read('/api/admin/auth-token',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:token})});
+        body:JSON.stringify({username:login.elements.username.value.trim(),password:login.elements.password.value,turnstileToken:token,scope:'active'})});
       login.reset();
       await openPanel();
     } catch (error) {
@@ -322,9 +322,20 @@
       if (!login.hidden && widget !== undefined) window.turnstile.reset(widget);
     }
   });
+  const logout = document.getElementById('activation-logout');
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
+    try {
+      await read('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'active'})});
+      location.reload();
+    } catch (error) {
+      status.textContent = error.message;
+      logout.disabled = false;
+    }
+  });
   (async () => {
     try {
-      const session = await read('/api/admin/owner-session');
+      const session = await read('/api/admin/owner-session?scope=active');
       if (session.authenticated) await openPanel();
       else await openLogin();
     } catch (error) { status.textContent = error.message; }
