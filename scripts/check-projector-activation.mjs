@@ -7,6 +7,7 @@ import { onRequest } from '../functions/api/[[path]].js';
 const db = new DatabaseSync(':memory:');
 for (const file of ['schema.sql','migrations/0013_projector_activation.sql','migrations/0014_projector_customer_name.sql','migrations/0015_projector_activation_lock.sql','migrations/0016_projector_machine_name.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
 const DB = {
+  async batch(statements) { return Promise.all(statements.map(statement=>statement.run())); },
   prepare(sql) {
     const statement = db.prepare(sql);
     const bound = (...args) => ({

@@ -1,3 +1,5 @@
+import { deleteActivationWithTrialHistory } from './xgimi-installer.js';
+
 const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra','rs-20-pro-max','play-3','h3s-new','rs-10-pro']);
 const utf8 = new TextEncoder();
 const seconds = () => Math.floor(Date.now() / 1000);
@@ -122,7 +124,7 @@ export async function activationRoute({request, env, route, json, ownerSession, 
   }
   if (body.action === 'delete') {
     if (!/^[A-F0-9]{16}$/.test(code)) return json({error:'Mã yêu cầu không hợp lệ.'}, 400);
-    const deleted = await env.DB.prepare('DELETE FROM projector_activations WHERE code=?').bind(code).run();
+    const deleted = await deleteActivationWithTrialHistory(env.DB,code);
     if (deleted.meta.changes !== 1) return json({error:'Không tìm thấy mã yêu cầu.'}, 404);
     return json({code,deleted:true});
   }

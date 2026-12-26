@@ -4,6 +4,7 @@ const profiles = new Map([
   ['dohko-1652','rs-20-ultra']
 ]);
 const text = new TextEncoder();
+const trialSeconds = 24 * 60 * 60;
 const hex = value => Array.from(new Uint8Array(value), byte => byte.toString(16).padStart(2,'0')).join('');
 const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')), character => character.charCodeAt(0));
 
@@ -26,10 +27,22 @@ function signatureBytes(encoded) {
   return raw;
 }
 
+const trialHistoryTable='CREATE TABLE IF NOT EXISTS xgimi_beta_trial_history (fingerprint TEXT PRIMARY KEY, first_seen INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0)';
+
+export async function deleteActivationWithTrialHistory(db,code) {
+  await db.prepare(trialHistoryTable).run();
+  const [ , deleted] = await db.batch([
+    db.prepare('INSERT INTO xgimi_beta_trial_history(fingerprint,first_seen,revoked) SELECT fingerprint,created,1 FROM projector_activations WHERE code=? ON CONFLICT(fingerprint) DO UPDATE SET revoked=1').bind(code),
+    db.prepare('DELETE FROM projector_activations WHERE code=?').bind(code)
+  ]);
+  return deleted;
+}
+
 async function tables(db) {
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS xgimi_beta_keys (profile TEXT PRIMARY KEY, access_key TEXT NOT NULL)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS xgimi_beta_challenges (nonce TEXT PRIMARY KEY, profile TEXT NOT NULL, until_at INTEGER NOT NULL)')
+    db.prepare('CREATE TABLE IF NOT EXISTS xgimi_beta_challenges (nonce TEXT PRIMARY KEY, profile TEXT NOT NULL, until_at INTEGER NOT NULL)'),
+    db.prepare(trialHistoryTable)
   ]);
 }
 
@@ -95,16 +108,28 @@ export async function xgimiInstaller({request,env,route,json,ownerSession,rate})
     }
     fingerprint = hex(await crypto.subtle.digest('SHA-256',await crypto.subtle.exportKey('spki',key)));
   } catch { return reply({error:'Không xác minh được thiết bị.'},403); }
-  const device = await db.prepare('SELECT model,approved,expires,locked,license FROM projector_activations WHERE fingerprint=?')
-    .bind(fingerprint).first();
-  if (!device || device.model !== model || !device.approved || !device.license || device.locked ||
-      (device.expires !== null && device.expires <= now)) {
-    return reply({error:'Máy chưa được duyệt, đã hết hạn, bị khóa hoặc không khớp gói.'},403);
-  }
   const consumed = await db.prepare('DELETE FROM xgimi_beta_challenges WHERE nonce=? AND profile=? AND until_at>=?')
     .bind(body.nonce,body.profile,now).run();
   if (consumed.meta.changes !== 1) return reply({error:'Yêu cầu đã dùng hoặc hết hạn. Chạy lại bộ cài.'},409);
   const key = await db.prepare('SELECT access_key FROM xgimi_beta_keys WHERE profile=?').bind(body.profile).first();
   if (!key) return reply({error:'Gói này hiện chưa mở tải.'},503);
-  return reply({accessKey:key.access_key});
+  await db.batch([
+    db.prepare('INSERT INTO projector_activations(fingerprint,code,model,created) SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM xgimi_beta_trial_history WHERE fingerprint=?) ON CONFLICT(fingerprint) DO NOTHING')
+      .bind(fingerprint,hex(crypto.getRandomValues(new Uint8Array(8))).toUpperCase(),model,now,fingerprint),
+    db.prepare('INSERT INTO xgimi_beta_trial_history(fingerprint,first_seen) SELECT fingerprint,created FROM projector_activations WHERE fingerprint=? AND model=? ON CONFLICT(fingerprint) DO NOTHING')
+      .bind(fingerprint,model)
+  ]);
+  const device = await db.prepare('SELECT a.code,a.model,a.approved,a.expires,a.locked,a.license,t.first_seen,t.revoked FROM projector_activations a JOIN xgimi_beta_trial_history t ON t.fingerprint=a.fingerprint WHERE a.fingerprint=?')
+    .bind(fingerprint).first();
+  if (!device || device.model !== model || device.locked) {
+    return reply({error:'Thiết bị đã bị khóa, bị gỡ hoặc không khớp gói.'},403);
+  }
+  if (device.approved !== null && device.license && (device.expires === null || device.expires > now)) {
+    return reply({accessKey:key.access_key,status:'approved',code:device.code});
+  }
+  const trialEnds = device.first_seen + trialSeconds;
+  if (device.approved === null && !device.license && !device.revoked && now < trialEnds) {
+    return reply({accessKey:key.access_key,status:'trial',trialEnds,code:device.code});
+  }
+  return reply({error:'Máy đã hết thời gian dùng thử hoặc giấy phép không còn hiệu lực. Duyệt hoặc gia hạn trong Active.'},403);
 }

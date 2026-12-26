@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import {createHmac,generateKeyPairSync,randomBytes,sign} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import {xgimiInstaller} from '../functions/_lib/xgimi-installer.js';
+import {deleteActivationWithTrialHistory,xgimiInstaller} from '../functions/_lib/xgimi-installer.js';
 import {ownerSession,onRequest as apiRequest} from '../functions/api/[[path]].js';
 import {onRequest} from '../functions/_middleware.js';
 
 const db = new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('../db/schema.sql',import.meta.url),'utf8'));
-db.exec('CREATE TABLE projector_activations(fingerprint TEXT PRIMARY KEY,model TEXT,approved INTEGER,expires INTEGER,locked INTEGER,license TEXT)');
+for (const migration of ['0013_projector_activation.sql','0015_projector_activation_lock.sql']) {
+  db.exec(readFileSync(new URL('../db/migrations/'+migration,import.meta.url),'utf8'));
+}
 const DB = {
   prepare(sql) {
     const statement = db.prepare(sql);
@@ -20,7 +22,11 @@ const DB = {
     }
     return {...bind(),bind};
   },
-  async batch(statements) { for (const statement of statements) await statement.run(); }
+  async batch(statements) {
+    const results=[];
+    for (const statement of statements) results.push(await statement.run());
+    return results;
+  }
 };
 const env = {DB,ADMIN_TOKEN:'local-test-only',RATE_LIMIT_SALT:'local-test'};
 const origin = 'https://example.test';
@@ -45,6 +51,7 @@ assert.equal(alias.headers.get('location'),'/kids/');
 const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('stale')});
 assert.equal(removed.status,404);
 assert.match(removed.headers.get('x-robots-tag'),/noindex/);
+assert.match(await removed.text(),/Không tìm thấy trang/);
 const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
 assert.equal(shortcuts.status,200);
 assert.deepEqual((await shortcuts.json()).links.map(link=>link.path),['/active/','/kids/']);
@@ -76,20 +83,38 @@ assert.ok(cleared.every(value=>value.includes('Max-Age=0')));
 const keys = Object.fromEntries(['xm03m','dohko-1650','dohko-1652'].map(id=>[id,randomBytes(24).toString('base64url')]));
 assert.equal((await post('admin/xgimi-beta',{keys}))[0],401);
 assert.equal((await post('admin/xgimi-beta',{keys},true))[0],200);
-const [issued,challenge] = await post('activation/installer',{action:'challenge',profile:'xm03m'});
-assert.equal(issued,200);
 const device = generateKeyPairSync('ec',{namedCurve:'prime256v1'});
 const publicKey = device.publicKey.export({type:'spki',format:'der'});
 const fingerprint = Buffer.from(await crypto.subtle.digest('SHA-256',publicKey)).toString('hex');
-const proof = sign('sha256',Buffer.from('cleantv-installer-v1:'+challenge.nonce),device.privateKey).toString('base64url');
-const request = {action:'redeem',profile:'xm03m',nonce:challenge.nonce,publicKey:publicKey.toString('base64url'),proof};
-assert.equal((await post('activation/installer',request))[0],403);
-db.prepare('INSERT INTO projector_activations VALUES(?,?,?,?,?,?)').run(fingerprint,'rs-10-pro',now,null,1,'license');
-assert.equal((await post('activation/installer',request))[0],403);
-db.prepare('UPDATE projector_activations SET locked=0, expires=?').run(now-1);
-assert.equal((await post('activation/installer',request))[0],403);
-db.prepare('UPDATE projector_activations SET expires=NULL').run();
-assert.equal((await post('activation/installer',{...request,profile:'dohko-1650'}))[0],403);
-assert.deepEqual(await post('activation/installer',request),[200,{accessKey:keys.xm03m}]);
+async function requestFor(profile='xm03m') {
+  const [issued,challenge] = await post('activation/installer',{action:'challenge',profile});
+  assert.equal(issued,200);
+  const proof = sign('sha256',Buffer.from('cleantv-installer-v1:'+challenge.nonce),device.privateKey).toString('base64url');
+  return {action:'redeem',profile,nonce:challenge.nonce,publicKey:publicKey.toString('base64url'),proof};
+}
+const redeem=async profile=>post('activation/installer',await requestFor(profile));
+const request=await requestFor();
+const [status,trial]=await post('activation/installer',request);
+assert.equal(status,200);
+assert.equal(trial.status,'trial');
+assert.equal(trial.accessKey,keys.xm03m);
+assert.equal(trial.trialEnds-86400,db.prepare('SELECT created FROM projector_activations WHERE fingerprint=?').get(fingerprint).created);
+assert.equal((await redeem())[1].trialEnds,trial.trialEnds);
 assert.equal((await post('activation/installer',request))[0],409);
-console.log('Owner pages and device-authorized XGIMI downloads passed.');
+assert.equal((await redeem('dohko-1650'))[0],403);
+db.prepare('UPDATE projector_activations SET locked=1').run();
+assert.equal((await redeem())[0],403);
+db.prepare('UPDATE projector_activations SET locked=0').run();
+db.prepare('UPDATE xgimi_beta_trial_history SET first_seen=?').run(now-86400);
+assert.equal((await redeem())[0],403);
+db.prepare('UPDATE projector_activations SET approved=?, license=?, expires=?').run(now,'license',now-1);
+assert.equal((await redeem())[0],403);
+db.prepare('UPDATE projector_activations SET expires=NULL').run();
+const [approved,result]=await redeem();
+assert.equal(approved,200);
+assert.deepEqual(result,{accessKey:keys.xm03m,status:'approved',code:trial.code});
+await deleteActivationWithTrialHistory(DB,trial.code);
+assert.equal((await redeem())[0],403);
+db.prepare('INSERT INTO projector_activations(fingerprint,code,model,created) VALUES(?,?,?,?)').run(fingerprint,trial.code,'rs-10-pro',now);
+assert.equal((await redeem())[0],403);
+console.log('Owner pages and device-authorized XGIMI trials, expiration, approval and revocation passed.');
