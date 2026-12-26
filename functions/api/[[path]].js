@@ -1,4 +1,5 @@
 import { activationRoute } from '../_lib/projector-activation.js';
+import { xgimiInstaller } from '../_lib/xgimi-installer.js';
 const badgeKeys=new Set(['new','member','fan','super','heart-fan','heart-master','supporter']);
 function badgePreferences(value){try{const data=typeof value==='string'?JSON.parse(value):value;return Object.fromEntries(Object.entries(data||{}).filter(([key,v])=>badgeKeys.has(key)&&typeof v==='boolean'))}catch{return {}}}
 const supporterSchemaReady=new WeakMap();
@@ -26,7 +27,7 @@ const randomToken=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
 const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function decodeB64url(value){try{const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-value.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0))}catch{return new Uint8Array()}}
 async function ownerCookie(env){const expires=Math.floor(Date.now()/1000)+43200,key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ADMIN_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['sign']),signature=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode('owner-session:'+expires));return `${expires}.${b64url(signature)}`}
-async function ownerSession(request,env){if(!env.ADMIN_TOKEN)return false;const value=cookie(request,'mtk_owner_session'),[expiry,signature,...rest]=value.split('.');if(rest.length||!/^\d{10}$/.test(expiry||'')||Number(expiry)<=Math.floor(Date.now()/1000)||!signature)return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ADMIN_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['verify']);return crypto.subtle.verify('HMAC',key,decodeB64url(signature),new TextEncoder().encode('owner-session:'+expiry))}
+export async function ownerSession(request,env){if(!env.ADMIN_TOKEN)return false;const value=cookie(request,'mtk_owner_session'),[expiry,signature,...rest]=value.split('.');if(rest.length||!/^\d{10}$/.test(expiry||'')||Number(expiry)<=Math.floor(Date.now()/1000)||!signature)return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ADMIN_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['verify']);return crypto.subtle.verify('HMAC',key,decodeB64url(signature),new TextEncoder().encode('owner-session:'+expiry))}
 async function readBody(request){const reader=request.body?.getReader();if(!reader)return '';const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>12000){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}return new TextDecoder().decode(bytes)}
 async function rate(env,request,scope,max){const ip=request.headers.get('CF-Connecting-IP')||'local';const digest=await hash(`${env.RATE_LIMIT_SALT}:${ip}`);const now=Math.floor(Date.now()/1000),key=`${scope}:${digest}:${Math.floor(now/600)}`;await env.DB.prepare('DELETE FROM rate_limits WHERE expires < ?').bind(now).run();const row=await env.DB.prepare('INSERT INTO rate_limits(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key,now+660).first();return row.count<=max}
 async function turnstile(env,request,token,action='community'){if(!env.TURNSTILE_SECRET||!token||token.length>2048)return false;const data=new URLSearchParams({secret:env.TURNSTILE_SECRET,response:token});const ip=request.headers.get('CF-Connecting-IP');if(ip)data.set('remoteip',ip);const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:data});const result=await response.json();return result.success===true&&result.hostname===new URL(request.url).hostname&&result.action===action}
@@ -111,6 +112,11 @@ async function handle(context){const {request,env}=context;const url=new URL(req
   }catch(error){if(cached)return cached;console.error('YouTube review playlist sync unavailable',error?.name);return json({videoId:null,automatic:false,playlistId},503,{'Cache-Control':'public, max-age=0, s-maxage=300'})}
  }
  if(route==='activation/device'||route==='admin/activation')return activationRoute({request,env,route,json,ownerSession,rate,b64url});
+ if(route==='activation/installer'||route==='admin/xgimi-beta')return xgimiInstaller({request,env,route,json,ownerSession,rate});
+ if(route==='admin/private-links'&&request.method==='GET'){
+  if(!await ownerSession(request,env))return json({error:'Đăng nhập tài khoản chủ website.'},401);
+  return json({links:[{name:'Kích hoạt máy chiếu',path:'/active/'},{name:'Quản lý Kids',path:'/kids/'},{name:'Tài nguyên XGIMI',path:'/tai-nguyen-xgimi/'}]});
+ }
  if(!env.DB)return json({error:'Cộng đồng chưa được cấu hình.'},503);
  await ensureSupporterAccounts(env.DB);if(request.method==='GET'&&route==='kids/device-config'){await ensureKids(env.DB);return json(await kidsDeviceConfig(env.DB,url.searchParams.get('deviceId')))}
  if(request.method==='POST'&&route==='kids/verify'){
