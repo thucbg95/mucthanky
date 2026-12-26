@@ -35,9 +35,11 @@ async function post(route,body,owner=false) {
     json:(data,status,headers)=>Response.json(data,{status,headers})});
   return [response.status,await response.json()];
 }
-for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/']) {
+for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/beta-1/xm03m.enc']) {
   assert.equal((await onRequest({request:new Request(origin+path),env,next:()=>new Response('public shell')})).status,200);
 }
+assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),env,
+  next:()=>new Response('stale index')})).status,404);
 const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
 assert.equal(alias.headers.get('location'),'/kids/');
 const pending = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/'),env,next:()=>new Response('private')});
