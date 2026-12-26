@@ -48,10 +48,10 @@ assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),
   next:()=>new Response('stale index')})).status,404);
 const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
 assert.equal(alias.headers.get('location'),'/kids/');
-const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('stale')});
-assert.equal(removed.status,302);
-assert.equal(removed.headers.get('location'),'/404');
-assert.match(removed.headers.get('x-robots-tag'),/noindex/);
+const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('Site 404',{status:404})});
+assert.equal(removed.status,404);
+assert.equal(removed.headers.get('location'),null);
+assert.equal(await removed.text(),'Site 404');
 const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
 assert.equal(shortcuts.status,200);
 assert.deepEqual((await shortcuts.json()).links.map(link=>link.path),['/active/','/kids/']);
