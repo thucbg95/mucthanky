@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {createHmac,generateKeyPairSync,randomBytes,sign} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {xgimiInstaller} from '../functions/_lib/xgimi-installer.js';
-import {ownerSession} from '../functions/api/[[path]].js';
+import {ownerSession,onRequest as apiRequest} from '../functions/api/[[path]].js';
 import {onRequest} from '../functions/_middleware.js';
 
 const db = new DatabaseSync(':memory:');
@@ -39,8 +39,17 @@ for (const path of ['/active/','/kids/','/kid/','/tai-nguyen-xgimi/']) {
   assert.equal(pending.headers.get('location'),'/nguyen-minh-duy/');
   assert.match(pending.headers.get('x-robots-tag'),/noindex/);
 }
-assert.equal((await onRequest({request:new Request(origin+'/active/',{headers:{Cookie:cookie}}),env,
-  next:()=>new Response('private')})).status,200);
+const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
+assert.equal(shortcuts.status,200);
+assert.equal((await shortcuts.json()).links.length,3);
+const pageCookie = shortcuts.headers.get('set-cookie').split(';')[0];
+assert.match(pageCookie,/^mtk_owner_page=/);
+assert.match(shortcuts.headers.get('set-cookie'),/Path=\/;/);
+assert.equal(await ownerSession(new Request(origin+'/api/admin/private-links',{headers:{Cookie:pageCookie}}),env),false);
+for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/']) {
+  assert.equal((await onRequest({request:new Request(origin+path,{headers:{Cookie:pageCookie}}),env,
+    next:()=>new Response('private')})).status,200);
+}
 const keys = Object.fromEntries(['xm03m','dohko-1650','dohko-1652'].map(id=>[id,randomBytes(24).toString('base64url')]));
 assert.equal((await post('admin/xgimi-beta',{keys}))[0],401);
 assert.equal((await post('admin/xgimi-beta',{keys},true))[0],200);
