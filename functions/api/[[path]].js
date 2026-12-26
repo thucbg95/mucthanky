@@ -29,13 +29,7 @@ function decodeB64url(value){try{const raw=atob(value.replace(/-/g,'+').replace(
 async function ownerCookie(env,scope='owner-session',expires=Math.floor(Date.now()/1000)+43200){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ADMIN_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['sign']),signature=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(scope+':'+expires));return `${expires}.${b64url(signature)}`}
 async function verifyOwnerCookie(request,env,name,scope){if(!env.ADMIN_TOKEN)return false;const [expiry,signature,...rest]=cookie(request,name).split('.');if(rest.length||!/^\d{10}$/.test(expiry||'')||Number(expiry)<=Math.floor(Date.now()/1000)||!signature)return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ADMIN_TOKEN),{name:'HMAC',hash:'SHA-256'},false,['verify']);return crypto.subtle.verify('HMAC',key,decodeB64url(signature),new TextEncoder().encode(scope+':'+expiry))}
 export const ownerSession=(request,env)=>verifyOwnerCookie(request,env,'mtk_owner_session','owner-session');
-export const ownerPageSession=(request,env)=>verifyOwnerCookie(request,env,'mtk_owner_page','owner-page');
 const ownerCookieFlags='HttpOnly; Secure; SameSite=Strict';
-async function ownerPageCookieHeader(env,expires){
- const token=await ownerCookie(env,'owner-page',expires);
- const maxAge=Math.max(0,expires-Math.floor(Date.now()/1000));
- return cookieHeader('mtk_owner_page',token,`${ownerCookieFlags}; Path=/; Max-Age=${maxAge}`);
-}
 async function readBody(request){const reader=request.body?.getReader();if(!reader)return '';const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>12000){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}return new TextDecoder().decode(bytes)}
 async function rate(env,request,scope,max){const ip=request.headers.get('CF-Connecting-IP')||'local';const digest=await hash(`${env.RATE_LIMIT_SALT}:${ip}`);const now=Math.floor(Date.now()/1000),key=`${scope}:${digest}:${Math.floor(now/600)}`;await env.DB.prepare('DELETE FROM rate_limits WHERE expires < ?').bind(now).run();const row=await env.DB.prepare('INSERT INTO rate_limits(key,count,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key,now+660).first();return row.count<=max}
 async function turnstile(env,request,token,action='community'){if(!env.TURNSTILE_SECRET||!token||token.length>2048)return false;const data=new URLSearchParams({secret:env.TURNSTILE_SECRET,response:token});const ip=request.headers.get('CF-Connecting-IP');if(ip)data.set('remoteip',ip);const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:data});const result=await response.json();return result.success===true&&result.hostname===new URL(request.url).hostname&&result.action===action}
@@ -123,14 +117,10 @@ async function handle(context){const {request,env}=context;const url=new URL(req
  if(route==='activation/installer'||route==='admin/xgimi-beta')return xgimiInstaller({request,env,route,json,ownerSession,rate});
  if(route==='admin/private-links'&&request.method==='GET'){
   if(!await ownerSession(request,env))return json({error:'Đăng nhập tài khoản chủ website.'},401);
-  const expires=Number(cookie(request,'mtk_owner_session').split('.')[0]);
-  return json({links:[{name:'Kích hoạt máy chiếu',path:'/active/'},{name:'Quản lý Kids',path:'/kids/'},{name:'Quản lý tài nguyên XGIMI',path:'/tai-nguyen-xgimi/quan-ly/'}]},200,
-   {'Set-Cookie':await ownerPageCookieHeader(env,expires)});
+  return json({links:[{name:'Kích hoạt máy chiếu',path:'/active/'},{name:'Quản lý Kids',path:'/kids/'}]});
  }
  if(route==='admin/owner-session'&&request.method==='GET'){
-  if(!await ownerSession(request,env))return json({authenticated:false});
-  const expires=Number(cookie(request,'mtk_owner_session').split('.')[0]);
-  return json({authenticated:true},200,{'Set-Cookie':await ownerPageCookieHeader(env,expires)});
+  return json({authenticated:await ownerSession(request,env)});
  }
  if(!env.DB)return json({error:'Cộng đồng chưa được cấu hình.'},503);
  await ensureSupporterAccounts(env.DB);if(request.method==='GET'&&route==='kids/device-config'){await ensureKids(env.DB);return json(await kidsDeviceConfig(env.DB,url.searchParams.get('deviceId')))}
@@ -225,9 +215,7 @@ async function handle(context){const {request,env}=context;const url=new URL(req
   if(clean(body.username)!==env.ADMIN_USERNAME||typeof body.password!=='string'||body.password!==env.ADMIN_PASSWORD)return json({error:'Tài khoản hoặc mật khẩu không chính xác.'},401);
   const expires=Math.floor(Date.now()/1000)+43200;
   const session=await ownerCookie(env,'owner-session',expires);
-  const response=json({ok:true},200,{'Set-Cookie':cookieHeader('mtk_owner_session',session,ownerCookieFlags+'; Path=/api/admin; Max-Age=43200')});
-  response.headers.append('Set-Cookie',await ownerPageCookieHeader(env,expires));
-  return response;
+  return json({ok:true},200,{'Set-Cookie':cookieHeader('mtk_owner_session',session,ownerCookieFlags+'; Path=/api/admin; Max-Age=43200')});
  }
  if(route==='admin/logout'&&request.method==='POST'){
   const response=json({ok:true});

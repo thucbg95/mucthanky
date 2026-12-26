@@ -42,19 +42,12 @@ assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),
   next:()=>new Response('stale index')})).status,404);
 const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
 assert.equal(alias.headers.get('location'),'/kids/');
-const pending = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/'),env,next:()=>new Response('private')});
-assert.equal(pending.status,302);
-assert.equal(pending.headers.get('location'),'/nguyen-minh-duy/');
-assert.match(pending.headers.get('x-robots-tag'),/noindex/);
+const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('stale')});
+assert.equal(removed.status,404);
+assert.match(removed.headers.get('x-robots-tag'),/noindex/);
 const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
 assert.equal(shortcuts.status,200);
-assert.equal((await shortcuts.json()).links.length,3);
-const pageCookie = shortcuts.headers.get('set-cookie').split(';')[0];
-assert.match(pageCookie,/^mtk_owner_page=/);
-assert.match(shortcuts.headers.get('set-cookie'),/Path=\/;/);
-assert.equal(await ownerSession(new Request(origin+'/api/admin/private-links',{headers:{Cookie:pageCookie}}),env),false);
-assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:pageCookie}}),env,
-  next:()=>new Response('private')})).status,200);
+assert.deepEqual((await shortcuts.json()).links.map(link=>link.path),['/active/','/kids/']);
 const savedFetch=globalThis.fetch;
 try {
   globalThis.fetch=async url=>{
@@ -66,17 +59,15 @@ try {
   },body:JSON.stringify({username:'test-owner',password:'test-password',turnstileToken:'fixture'})}),
   env:{...env,ADMIN_USERNAME:'test-owner',ADMIN_PASSWORD:'test-password',TURNSTILE_SECRET:'local-fixture'}});
   assert.equal(login.status,200);
-  const [shared,page]=login.headers.getSetCookie().map(value=>value.split(';')[0]);
+  const [shared]=login.headers.getSetCookie().map(value=>value.split(';')[0]);
   for (const route of ['/api/admin/activation','/api/admin/kids-config','/api/admin/private-links']) {
     assert.equal(await ownerSession(new Request(origin+route,{headers:{Cookie:shared}}),env),true);
   }
-  assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:page}}),env,
-    next:()=>new Response('private')})).status,200);
 } finally {
   globalThis.fetch=savedFetch;
 }
 const logout = await apiRequest({request:new Request(origin+'/api/admin/logout',{method:'POST',headers:{
-  Cookie:[cookie,pageCookie].join('; '),'Content-Type':'application/json',Origin:origin
+  Cookie:cookie,'Content-Type':'application/json',Origin:origin
 },body:'{}'}),env});
 assert.equal(logout.status,200);
 const cleared=logout.headers.getSetCookie();
