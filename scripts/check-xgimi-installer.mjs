@@ -49,9 +49,9 @@ assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),
 const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
 assert.equal(alias.headers.get('location'),'/kids/');
 const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('stale')});
-assert.equal(removed.status,404);
+assert.equal(removed.status,302);
+assert.equal(removed.headers.get('location'),'/404');
 assert.match(removed.headers.get('x-robots-tag'),/noindex/);
-assert.match(await removed.text(),/Không tìm thấy trang/);
 const shortcuts = await apiRequest({request:new Request(origin+'/api/admin/private-links',{headers:{Cookie:cookie}}),env});
 assert.equal(shortcuts.status,200);
 assert.deepEqual((await shortcuts.json()).links.map(link=>link.path),['/active/','/kids/']);

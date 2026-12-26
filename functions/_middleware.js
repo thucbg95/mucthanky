@@ -1,8 +1,12 @@
-const removedPages = /^\/tai-nguyen-xgimi(?:\/quan-ly)?(?:\/?$|\/index\.html$)/;
+const removedPages = /^\/tai-nguyen-xgimi(?:\/?$|\/index\.html$)/;
+const removedManagementPage = /^\/tai-nguyen-xgimi\/quan-ly(?:\/?$|\/index\.html$)/;
 
 export async function onRequest(context) {
   const path = new URL(context.request.url).pathname;
   const headers = {'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive'};
+  if (removedManagementPage.test(path)) {
+    return new Response(null,{status:302,headers:{...headers,Location:'/404'}});
+  }
   if (removedPages.test(path)) {
     const response=await context.next();
     if(response.status===404 && response.body){
