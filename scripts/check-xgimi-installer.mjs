@@ -44,11 +44,15 @@ async function post(route,body,owner=false) {
 for (const path of ['/active/','/kids/','/tai-nguyen-xgimi/beta-1/xm03m.enc']) {
   assert.equal((await onRequest({request:new Request(origin+path),env,next:()=>new Response('public shell')})).status,200);
 }
-assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),env,
+const assetsEnv={...env,ASSETS:{fetch(url){
+  assert.equal(url.pathname,'/404');
+  return new Response('Site 404',{headers:{'Content-Type':'text/html'}});
+}}};
+assert.equal((await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/'),env:assetsEnv,
   next:()=>new Response('stale index')})).status,404);
 const alias = await onRequest({request:new Request(origin+'/kid/'),env,next:()=>new Response('alias')});
 assert.equal(alias.headers.get('location'),'/kids/');
-const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env,next:()=>new Response('Site 404',{status:404})});
+const removed = await onRequest({request:new Request(origin+'/tai-nguyen-xgimi/quan-ly/',{headers:{Cookie:cookie}}),env:assetsEnv,next:()=>new Response('stale index')});
 assert.equal(removed.status,404);
 assert.equal(removed.headers.get('location'),null);
 assert.equal(await removed.text(),'Site 404');
