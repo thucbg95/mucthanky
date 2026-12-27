@@ -9103,5 +9103,95 @@
       "Giao ước Thổ Bá"
     ],
     "chapters": []
+  },
+  "cuu-khuc-hoang-tuyen": {
+    "count": 27,
+    "terms": [
+      "Cửu Khúc Hoàng Tuyền",
+      "Hoàng Tuyền"
+    ],
+    "chapters": [
+      {
+        "number": 208,
+        "title": "Thổ Bá Cửu Ước",
+        "url": "/truyen/chuong-208/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 225,
+        "title": "Bức họa trừ tà",
+        "url": "/truyen/chuong-225/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 229,
+        "title": "Kỷ thứ năm",
+        "url": "/truyen/chuong-229/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 316,
+        "title": "Hồn trở về này",
+        "url": "/truyen/chuong-316/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 855,
+        "title": "Một kiếm phi thiên",
+        "url": "/truyen/chuong-855/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 1753,
+        "title": "Vô Nhai lão nhân",
+        "url": "/truyen/chuong-1753/",
+        "kind": "chuong-truyen"
+      }
+    ]
+  },
+  "the-gioi-trong-tranh": {
+    "count": 20,
+    "terms": [
+      "Thế giới trong tranh",
+      "Không gian trong tranh"
+    ],
+    "chapters": [
+      {
+        "number": 314,
+        "title": "Công pháp gia truyền",
+        "url": "/truyen/chuong-314/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 315,
+        "title": "Muốn hỏng việc",
+        "url": "/truyen/chuong-315/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 355,
+        "title": "Người điếc bán tranh",
+        "url": "/truyen/chuong-355/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 405,
+        "title": "Không có kẽ hở",
+        "url": "/truyen/chuong-405/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 454,
+        "title": "Loạn làm hoa mắt người nhìn",
+        "url": "/truyen/chuong-454/",
+        "kind": "chuong-truyen"
+      },
+      {
+        "number": 1017,
+        "title": "Mục Thiên Tôn ăn bám",
+        "url": "/truyen/chuong-1017/",
+        "kind": "chuong-truyen"
+      }
+    ]
   }
 }
