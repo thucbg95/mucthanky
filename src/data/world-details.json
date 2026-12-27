@@ -1389,5 +1389,106 @@
       "vo-uu-huong"
     ],
     "url": "/bach-khoa/tho-ba-chi-uoc/"
+  },
+  {
+    "slug": "cuu-khuc-hoang-tuyen",
+    "title": "Cửu Khúc Hoàng Tuyền",
+    "category": "dia-danh",
+    "summary": "Tên gọi gắn với hai sừng của Thổ Bá, nơi thần thuyền đi qua trong hành trình ở U Đô.",
+    "aliases": [
+      "Hoàng Tuyền"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Thuộc tuyến",
+        "value": "U Đô và Thổ Bá"
+      },
+      {
+        "label": "Nguồn truyện",
+        "value": "Chương 316 — Hồn trở về này"
+      }
+    ],
+    "body": [
+      "Trong hành trình của thần thuyền ở U Đô, Ban Công Thố nhận ra khu vực Hoàng Tuyền. Nguyên tác giải thích Cửu Khúc Hoàng Tuyền gắn với hai sừng của Thổ Bá."
+    ],
+    "sections": [
+      {
+        "id": "canh-quan",
+        "title": "Cảnh quan trong nguyên tác",
+        "spoiler": true,
+        "paragraphs": [
+          "Từ trên thuyền, các nhân vật nhìn thấy những khối lục địa không liền nhau, va chạm và gây ra hoạt động núi lửa dữ dội. Dung nham soi sáng bóng tối, tạo nên cảnh tượng như những dòng sông rực màu.",
+          "Tên Hoàng Tuyền trong đoạn truyện này có một địa hình cụ thể gắn với Thổ Bá. Không nên dùng mô tả của tín ngưỡng dân gian để thay cho những gì tác phẩm xác lập."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 316 — Hồn trở về này",
+        "url": "https://mucthanky.com/truyen/chuong-316/"
+      }
+    ],
+    "related": [
+      "tho-ba",
+      "u-do",
+      "than-thuyen-vo-uu-huong"
+    ],
+    "url": "/bach-khoa/cuu-khuc-hoang-tuyen/"
+  },
+  {
+    "slug": "the-gioi-trong-tranh",
+    "title": "Thế giới trong tranh",
+    "category": "thuat-ngu",
+    "summary": "Không gian trong bức họa của Tần Hán Trân, nơi Tần Mục tiếp xúc với truyền thừa công pháp gia đình.",
+    "aliases": [
+      "Không gian trong tranh"
+    ],
+    "spoiler": true,
+    "facts": [
+      {
+        "label": "Liên quan",
+        "value": "Tần Hán Trân và Tần Mục"
+      },
+      {
+        "label": "Truyền thừa",
+        "value": "Bá Thể Tam Đan Công"
+      }
+    ],
+    "body": [
+      "Chương 314 mô tả Tần Mục bước vào một bức tranh và trở thành một phần của không gian bên trong. Bức tranh có chiều sâu và không gian rộng, thay vì chỉ là hình ảnh trên mặt phẳng."
+    ],
+    "sections": [
+      {
+        "id": "hoa-dao",
+        "title": "Hai hướng vận dụng họa đạo",
+        "spoiler": true,
+        "paragraphs": [
+          "Tần Mục so sánh cách mở không gian trong tranh với họa đạo của Người Điếc: một hướng đưa nét vẽ tác động đến hiện thực, hướng kia đưa người ở hiện thực vào tranh. Khả năng kết hợp hai hướng là điều Tần Mục suy nghĩ tới trong đoạn truyện này."
+        ]
+      },
+      {
+        "id": "truyen-thua",
+        "title": "Hình ảnh người cha và công pháp",
+        "spoiler": true,
+        "paragraphs": [
+          "Người đàn ông áo trắng trong tranh là hình ảnh do Tần Hán Trân tạo ra, không phải chính ông bước vào đó. Hình ảnh ấy không nói chuyện mà dùng động tác, chữ viết và nét vẽ để truyền đạt.",
+          "Tần Mục nhận ra Bá Thể Tam Đan Công trong phần truyền dạy. Sự khác biệt với cách tu luyện trước đó mở ra vấn đề về bản công pháp gia truyền mà cậu đang tìm hiểu."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Nguyên tác, chương 314 — Công pháp gia truyền",
+        "url": "https://mucthanky.com/truyen/chuong-314/"
+      }
+    ],
+    "related": [
+      "tan-muc",
+      "tan-han-tran",
+      "nguoi-diec",
+      "ba-the-tam-dan-cong"
+    ],
+    "url": "/bach-khoa/the-gioi-trong-tranh/"
   }
 ]
