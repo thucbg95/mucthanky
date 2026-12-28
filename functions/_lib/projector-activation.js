@@ -1,6 +1,6 @@
 import { deleteActivationWithTrialHistory } from './xgimi-installer.js';
 
-const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra','rs-20-pro-max','play-3','h3s-new','rs-10-pro']);
+const models = new Set(['rs-pro-2', 'z7x', 'z7x-highlight', 'rs-20-ultra','rs-20-pro-max','play-3','h3s-new','rs-10-pro','rs-10-plus']);
 const utf8 = new TextEncoder();
 const seconds = () => Math.floor(Date.now() / 1000);
 const hex = bytes => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
