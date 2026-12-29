@@ -23,7 +23,7 @@ try {
     }
   }
 } finally {$archive.Dispose()}
-Get-ChildItem -LiteralPath $backupRoot -Filter '*.zip' -File | Where-Object {$_.BaseName -match '^\d+_'} | Sort-Object Name -Descending | Select-Object -Skip 5 | ForEach-Object {if($_.DirectoryName -eq $backupRoot){Remove-Item -LiteralPath $_.FullName}}
+Get-ChildItem -LiteralPath $backupRoot -Filter '*.zip' -File | Where-Object {$_.BaseName -match '^\d+_'} | Sort-Object {[int]($_.BaseName.Split('_')[0])} -Descending | Select-Object -Skip 5 | ForEach-Object {if($_.DirectoryName -eq $backupRoot){Remove-Item -LiteralPath $_.FullName}}
 Write-Output ('Backup: '+$target)
 `;
 execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',command],{stdio:'inherit',env:{...process.env,MTK_BUILD_PROJECT:projectRoot}});

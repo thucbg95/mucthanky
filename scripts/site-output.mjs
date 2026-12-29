@@ -30,7 +30,7 @@ export function publishSite(staging){
   const previous=fs.existsSync(manifestPath)?readSiteFiles():[];
   const owned=new Set(previous);
   for(const file of files){const target=sitePath(file);if(fs.existsSync(target)&&!owned.has(file))throw new Error('Build would overwrite an existing project file: '+file);}
-  for(const file of files){const target=sitePath(file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(staged,file),target);}
+  for(const file of files){const target=sitePath(file),source=path.join(staged,file);if(fs.existsSync(target)&&fs.readFileSync(source).equals(fs.readFileSync(target)))continue;fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(source,target);}
   const current=new Set(files);
   for(const file of previous){if(current.has(file))continue;const target=sitePath(file);if(fs.existsSync(target))fs.unlinkSync(target);let dir=path.dirname(target);while(dir!==projectRoot&&fs.existsSync(dir)&&fs.readdirSync(dir).length===0){fs.rmdirSync(dir);dir=path.dirname(dir);}}
   fs.writeFileSync(manifestPath,JSON.stringify({version:1,files},null,2)+'\n');

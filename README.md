@@ -13,6 +13,8 @@ Thư mục dự án này cũng chính là website: index.html, assets, phim, tru
 
 Nội dung nguồn nằm trong src/data, mẫu trang trong src/templates, CSS/JS nguồn trong public/assets. Sửa nguồn rồi bấm BUILD.cmd. Có thể kiểm tra hoặc sửa trực tiếp file website ở thư mục gốc trước khi push; lần build sau sẽ tạo lại những file này từ nguồn.
 
+public/config.json giữ khóa Turnstile công khai để bản build trên PC hoạt động giống bản thật. Các khóa bí mật và mật khẩu backend vẫn chỉ nằm trong Cloudflare; không đưa chúng vào file này.
+
 Cấu hình Cloudflare Pages:
 
 - Framework preset: None
