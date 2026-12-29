@@ -1,5 +1,5 @@
 (() => {
-  const models = {'rs-pro-2':'RS Pro 2','z7x':'Z7X','z7x-highlight':'Z7X Highlight','rs-20-ultra':'RS 20 Ultra','play-3':'Play 3'};
+  const models = {'rs-pro-2':'RS Pro 2','z7x':'Z7X','z7x-highlight':'Z7X Highlight','rs-20-ultra':'RS 20 Ultra','rs-20-pro-max':'RS 20 Pro Max','play-3':'Play 3','h3s-new':'H3S New (XM13D)','rs-10-pro':'RS 10 Pro (XM03M)','rs-10-plus':'RS 10 Plus (XM08M)'};
   const status = document.getElementById('activation-status');
   const form = document.getElementById('activation-form');
   const expiryDialog = document.getElementById('activation-duration-dialog');
@@ -271,6 +271,8 @@
     finally { submit.disabled = false; submit.focus(); }
   });
   const login = document.getElementById('activation-login');
+  const signIn = document.getElementById('activation-signin');
+  const sessionBar = document.getElementById('activation-session');
   const loginSubmit = login.querySelector('button[type=submit]');
   let widget;
   let captcha = '';
@@ -280,13 +282,16 @@
     if (message) status.textContent = message;
   }
   async function openPanel() {
-    login.hidden = true;
+    signIn.hidden = true;
+    sessionBar.hidden = false;
     await refresh();
     panel.hidden = false;
     status.textContent = 'Chọn đúng mã trên máy chiếu của khách.';
   }
   async function openLogin() {
-    login.hidden = false;
+    signIn.hidden = false;
+    sessionBar.hidden = true;
+    panel.hidden = true;
     status.textContent = 'Đăng nhập bằng tài khoản chủ website.';
     const config = await read('/config.json');
     if (!config.turnstileSiteKey) throw new Error('Chưa cấu hình xác minh chống spam.');
@@ -319,7 +324,18 @@
       await openPanel();
     } catch (error) {
       status.textContent = error.message;
-      if (!login.hidden && widget !== undefined) window.turnstile.reset(widget);
+      if (!signIn.hidden && widget !== undefined) window.turnstile.reset(widget);
+    }
+  });
+  const logout = document.getElementById('activation-logout');
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
+    try {
+      await read('/api/admin/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      location.reload();
+    } catch (error) {
+      status.textContent = error.message;
+      logout.disabled = false;
     }
   });
   (async () => {

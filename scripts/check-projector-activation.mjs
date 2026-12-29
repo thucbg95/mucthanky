@@ -7,6 +7,7 @@ import { onRequest } from '../functions/api/[[path]].js';
 const db = new DatabaseSync(':memory:');
 for (const file of ['schema.sql','migrations/0013_projector_activation.sql','migrations/0014_projector_customer_name.sql','migrations/0015_projector_activation_lock.sql','migrations/0016_projector_machine_name.sql']) db.exec(readFileSync(new URL('../db/'+file, import.meta.url),'utf8'));
 const DB = {
+  async batch(statements) { return Promise.all(statements.map(statement=>statement.run())); },
   prepare(sql) {
     const statement = db.prepare(sql);
     const bound = (...args) => ({
@@ -134,8 +135,23 @@ assert.equal((await request('admin/activation',{...durationChange,days:null},own
 assert.equal((await request('activation/device',{...editable,action:'check'}))[1].status,'locked');
 console.log('Activation duration: edit active license, keep approval and lock, publish a new signature passed');
 assert.equal((await request('admin/activation',{action:'rename',code:timedCode,customerName:'Tên khách',machineName:'Máy phòng khách'},owner))[0],200);
-const named=(await request('admin/activation?code='+timedCode,null,owner))[1].devices[0];assert.equal(named.machine_name,'Máy phòng khách');assert.equal(named.model,'z7x-highlight');assert.equal((await request('activation/device',timed))[1].license,timedLicense.license);
+const named=(await request('admin/activation?code='+timedCode,null,owner))[1].devices[0];assert.equal(named.machine_name,'Máy phòng khách');assert.equal(named.model,timed.model);assert.equal((await request('activation/device',timed))[1].license,timedLicense.license);
 assert.equal((await request('admin/activation?q=Máy phòng khách',null,owner))[1].approvedTotal,1);
 assert.equal((await request('admin/activation',{action:'rename',code:timedCode,customerName:'Tên khách',machineName:'x'.repeat(101)},owner))[0],400);
 
 db.exec('ALTER TABLE projector_activations DROP COLUMN machine_name');assert.equal((await request('admin/activation',null,owner))[0],200);assert(db.prepare('PRAGMA table_info(projector_activations)').all().some(c=>c.name==='machine_name'));console.log('Machine names: save, search, validation, license preservation and legacy schema upgrade passed');
+
+
+const xm13d = {publicKey:deviceKey(),model:'h3s-new'};
+const [xm13dStatus,xm13dPending] = await request('activation/device',xm13d);
+assert.equal(xm13dStatus,200);
+assert.equal(xm13dPending.status,'pending');
+const [,xm13dList] = await request('admin/activation?model=h3s-new',null,owner);
+assert(xm13dList.pending.some(device => device.code === xm13dPending.code && device.model === 'h3s-new'));
+assert.equal((await request('admin/activation',{code:xm13dPending.code,days:2},owner))[0],200);
+const [,xm13dApproved] = await request('activation/device',xm13d);
+assert.equal(xm13dApproved.status,'approved');
+const [xm13dPayload,xm13dSignature] = xm13dApproved.license.split('.').map(part => Buffer.from(part,'base64url'));
+assert(verify('sha256',xm13dPayload,signer.publicKey,xm13dSignature));
+assert.equal(JSON.parse(xm13dPayload).model,'h3s-new');
+console.log('H3S New XM13D registration, filter, approval and signature passed');
