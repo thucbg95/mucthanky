@@ -2,30 +2,30 @@
 
 Website bách khoa Mục Thần Ký, tối ưu cho Cloudflare Pages: nhánh phim và truyện, hồ sơ nhân vật, ảnh/video, vật phẩm, cảnh giới, lịch chiếu Bilibili, tìm kiếm, giao diện sáng/tối và thiết kế co giãn cho điện thoại.
 
-## Chạy thử
+## Build trên máy tính và đưa lên website
 
-Cần Node.js 20 trở lên. Website tĩnh không cần cài thêm thư viện:
+Thư mục dự án này cũng chính là website: index.html, assets, phim, truyen, bach-khoa… nằm ngay tại đây, không nằm trong dist.
 
-```sh
-npm run build
-npm run dev
-```
+1. Bấm đúp **BUILD.cmd** để chạy npm run build trên PC (cần Node.js 20 trở lên).
+2. Mỗi lần build sẽ sao lưu trước vào D:\My Website\MUCTHANKY\Backup, giữ 5 bản sao lưu website gần nhất.
+3. Chạy npm run dev, mở http://127.0.0.1:4321 để xem thử đúng website ở thư mục gốc.
+4. Commit và push mã nguồn **cùng các file website đã build** lên GitHub. Cloudflare đưa đúng bản này lên, không chạy lại trình sinh trang.
 
-Mở `http://127.0.0.1:4321`. Lệnh build tạo website trong `dist`.
+Nội dung nguồn nằm trong src/data, mẫu trang trong src/templates, CSS/JS nguồn trong public/assets. Sửa nguồn rồi bấm BUILD.cmd. Có thể kiểm tra hoặc sửa trực tiếp file website ở thư mục gốc trước khi push; lần build sau sẽ tạo lại những file này từ nguồn.
 
-## Đưa lên GitHub và Cloudflare Pages
+Cấu hình Cloudflare Pages:
 
-Đưa mã nguồn thư mục này lên GitHub, gồm `src`, `public`, `scripts`, `functions`, `db`, `sync` và các file cấu hình. Không chỉ tải riêng `dist` lên Git vì Pages cần mã nguồn để dựng site.
+- Framework preset: None
+- Build command: node scripts/prepare-pages.mjs
+- Build output directory: .pages-upload
+- Root directory: để trống (gốc repository)
+- Production branch: main
 
-Trong Cloudflare chọn **Workers & Pages → Create → Pages → Connect to Git** rồi nhập:
+Lệnh trên Cloudflare **chỉ sao chép các file website đã build sẵn** theo .site-files.json sang vùng tải lên. Nó không chạy npm run build, không sinh HTML và không thay đổi dữ liệu. Phần mã nguồn, bản sao lưu và file cấu hình riêng không được đưa ra làm tài nguyên công khai. Pages Functions vẫn cung cấp API/bình luận/tài khoản như trước.
 
-- Framework preset: **None**
-- Build command: `npm run build`
-- Build output directory: `dist`
-- Root directory: `/` nếu mã nguồn ở thư mục gốc repo
-- Deploy command: để trống
+Đừng sửa .site-files.json bằng tay. Khi thêm trang hoặc tài nguyên mới, cập nhật nguồn rồi build để danh sách file được tạo đúng. Không chạy build hoặc push một bản nguồn cũ từ worktree khác đè lên thư mục chính này.
 
-Sau khi build, website tĩnh và lịch tập đã lưu sẵn hoạt động ngay. Bật đăng nhập/bình luận dùng chung và tự đồng bộ tập mới cần làm thêm các bước trong [README-backend.md](README-backend.md). Bình luận được đăng ngay sau khi gửi; chủ website có thể xóa bình luận tại `/quan-tri/`. Nếu Cloudflare hỏi cấu hình Worker, hãy quay về chọn Pages; gói này xuất thư mục tĩnh `dist` và dùng Pages Functions cho API.
+Các bước cấu hình dịch vụ đăng nhập và bình luận xem trong [README-backend.md](README-backend.md).
 
 ## Nội dung
 

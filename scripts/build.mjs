@@ -10,7 +10,8 @@ import {novelLibrary,novelReader} from './novel-pages.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-const out='dist'; fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});fs.cpSync('public',out,{recursive:true});
+import {projectRoot,publishSite} from './site-output.mjs';
+const out=path.join(projectRoot,'.build-output'); fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});fs.cpSync('public',out,{recursive:true});
 const assetHash=name=>createHash('sha256').update(fs.readFileSync(path.join('public/assets',name))).digest('hex').slice(0,12);
 const lightCss=neutralLightOverrides(fs.readFileSync('public/assets/style.css','utf8'))+'\n'+fs.readFileSync('public/assets/theme-light.css','utf8');
 fs.writeFileSync(path.join(out,'assets/theme-light.css'),lightCss);
@@ -145,5 +146,6 @@ fs.writeFileSync(`${out}/search.json`,JSON.stringify(entries.map(e=>({...e,url:e
 fs.writeFileSync(`${out}/sitemap.xml`,`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.filter(u=>!['/404/','/quan-tri/','/nguyen-minh-duy/','/active/','/kids/','/kid/','/tai-nguyen-xgimi/','/phim/tap-moi/'].includes(u)).map(u=>`<url><loc>${base}${u}</loc></url>`).join('')}</urlset>`);
 fs.writeFileSync(`${out}/robots.txt`,'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /quan-tri/\nDisallow: /nguyen-minh-duy/\nDisallow: /active/\nSitemap: https://mucthanky.com/sitemap.xml\n');
 fs.writeFileSync(`${out}/_headers`,`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'unsafe-inline'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com data:; connect-src 'self' https://challenges.cloudflare.com; media-src 'self' https://video.mucthanky.com; frame-src https://streamfree.vip https://www.youtube.com https://challenges.cloudflare.com https://player.bilibili.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'\n  Cache-Control: no-cache, must-revalidate\n/assets/*\n  Cache-Control: public, max-age=86400\n/assets/style.css\n  Cache-Control: public, max-age=0, must-revalidate\n/assets/app.js\n  Cache-Control: public, max-age=0, must-revalidate\n/assets/episode-videos.json\n  Cache-Control: no-cache, must-revalidate\n/assets/admin.js\n  Cache-Control: public, max-age=0, must-revalidate\n/active/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n/kids/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n/nguyen-minh-duy/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n/tai-nguyen-xgimi/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n`);
-console.log(`Built ${routes.length} pages and ${entries.length} encyclopedia entries → dist`);
+const publishedFiles=publishSite(out);
+console.log(`Built ${routes.length} pages and ${entries.length} encyclopedia entries → project folder (${publishedFiles} website files)`);
 

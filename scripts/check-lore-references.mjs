@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 const index=JSON.parse(fs.readFileSync('src/data/lore-chapter-references.json'));
 let profiles=0,links=0;
 for(const [slug,ref]of Object.entries(index)){
- const html=fs.readFileSync('dist/bach-khoa/'+slug+'/index.html','utf8');
+ const html=fs.readFileSync('./bach-khoa/'+slug+'/index.html','utf8');
  if(!ref.chapters.length)continue;
  profiles++;assert(html.includes('id="doi-chieu-nguyen-tac"'),slug+': chapter index not rendered');
- for(const chapter of ref.chapters){assert(fs.existsSync('dist'+chapter.url+'index.html'),slug+': missing chapter '+chapter.number);assert(html.includes('href="'+chapter.url+'"'),slug+': missing chapter link');links++;}
+ for(const chapter of ref.chapters){assert(fs.existsSync('.'+chapter.url+'index.html'),slug+': missing chapter '+chapter.number);assert(html.includes('href="'+chapter.url+'"'),slug+': missing chapter link');links++;}
 }
 for(const slug of ['lang-thien-ton','ngu-thien-ton','thai-dich','di-la-cung']){
- const html=fs.readFileSync('dist/bach-khoa/'+slug+'/index.html','utf8');
+ const html=fs.readFileSync('./bach-khoa/'+slug+'/index.html','utf8');
  assert(html.includes('spoiler-notice'),slug+': missing full-novel context');
  assert(!html.includes('<details class="article-section spoiler-section"'),slug+': article content must be visible without opening spoilers');
  assert(!html.includes('<details class="chapter-references"'),slug+': chapter references must be visible');

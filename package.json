@@ -10,7 +10,7 @@
     "import:truyenfull": "node scripts/import-truyenfull.mjs",
     "test": "node scripts/check.mjs",
     "audit:content": "node scripts/audit-content.mjs",
-    "prebuild": "node scripts/index-lore-chapters.mjs",
+    "prebuild": "node scripts/backup-before-build.mjs && node scripts/index-lore-chapters.mjs",
     "test:lore": "node scripts/check-lore-references.mjs"
   },
   "engines": {

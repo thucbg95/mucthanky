@@ -14,3 +14,10 @@
 - Đồng bộ cụm điều khiển: tìm kiếm, sắp xếp tăng/giảm, bộ lọc phân loại khi có danh mục, lựa chọn số mục mỗi trang, thông báo số mục đang hiển thị/tổng số mục và trang hiện tại/tổng số trang.
 - Tìm kiếm, lọc và sắp xếp áp dụng trên toàn bộ dữ liệu; khi đổi tìm kiếm, bộ lọc hoặc số mục mỗi trang thì trở về trang đầu. Phân trang theo kết quả sau lọc.
 - Giữ thiết kế, cỡ chữ và hành vi nhất quán giữa máy tính, điện thoại, giao diện sáng và tối; chỉ đổi màu phù hợp với từng giao diện.
+
+## Build và xuất bản
+- Website đã build nằm ngay thư mục gốc dự án: index.html, assets, phim, truyen… Không dùng dist làm website.
+- Trước khi sửa/build phải đồng bộ bản mới nhất và giữ các thay đổi cục bộ. Thư mục chính: D:\My Website\MUCTHANKY\mucthanky\mucthanky.
+- BUILD.cmd chạy npm run build trên PC; prebuild sao lưu và giữ tối đa 5 bản website được đánh số. Sửa nguồn ở src/public/scripts rồi build lại.
+- Commit và push cả mã nguồn lẫn các file website trong .site-files.json. Không chạy build nội dung trên Cloudflare.
+- Cloudflare chỉ chạy node scripts/prepare-pages.mjs để đóng gói các file đã build; output .pages-upload. Giữ Pages Functions và các binding hiện có.
